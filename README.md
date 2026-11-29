@@ -363,6 +363,26 @@ Dezelfde aanpak als bij de platen, maar voor legpuzzels:
 | --- | --- |
 | ![Puzzelkaarten met status, aantal stukken, plek en je eigen foto](docs/img/puzzels-lijst.jpg) | ![De puzzelpagina op een smal scherm](docs/img/puzzels-mobiel.jpg) |
 
+### Uitgaven (wat er per maand uitgaat)
+
+Dezelfde tool als het scherm **Uitgaven** in de Homebase-app, nu in deze app:
+
+- **Vul in**: bedrag, datum, categorie (bijv. Boodschappen) en winkel — een notitie mag erbij. Zonder categorie telt de winkel als categorie, en zonder allebei heet het *Overig*, zodat er nooit iets stil verdwijnt.
+- **Per maand**: het totaal, het aantal uitgaven en de hele lijst (nieuwste eerst). Met de pijltjes ga je een maand terug of vooruit; **Deze maand** brengt je terug.
+- **Budget per categorie**: zet per categorie een maandbudget en zie een balk met het percentage, wat er nog over is, en een waarschuwing *vanaf tachtig procent* — of *Budget overschreden* als je erover heen bent. Het totaal toont wat je deze maand samen hebt besteed tegenover de budgetten.
+- **Per jaar**: twaalf maanden met staven, het totaal, het gemiddelde per maand, de grootste uitgave en waar je het meest hebt besteed (per winkel).
+- **Printbare lijst en CSV** van de maand die je voor je hebt, met het budgetoverzicht eronder.
+
+![De uitgavenpagina: invullen, deze maand en het budget per categorie](docs/img/uitgaven.jpg)
+
+| Budget per categorie | Per jaar |
+| --- | --- |
+| ![Balken per categorie, oranje bij tachtig procent en rood over het budget](docs/img/uitgaven-budget.jpg) | ![Twaalf maanden met staven, plus het gemiddelde en de grootste uitgave](docs/img/uitgaven-jaar.jpg) |
+
+![De printbare lijst van een maand, met het budgetoverzicht](docs/img/uitgaven-lijst.jpg)
+
+In het kort hoe het eruitziet (18 seconden): [voorraadthuis-uitgaven.mp4](docs/img/voorraadthuis-uitgaven.mp4)
+
 ### Platen (lp-verzameling)
 
 Onder **Platen** houd je je eigen lp-verzameling bij. De barcode-opzoeking controleert eerst de lokale MusicBrainz-lijst; daarna kan hij de aparte, alleen-lezen Discogs-catalogus raadplegen. MusicBrainz-hoezen worden bij het [Cover Art Archive](https://coverartarchive.org/) opgehaald en één keer lokaal bewaard. Discogs-hoesafbeeldingen worden niet gebruikt.
@@ -378,6 +398,10 @@ Ontbreekt de hoes van een plaat die al in je verzameling staat, dan haalt de app
 - **Filteren op genre, artiest, locatie en jaartal.** Boven de verzameling staan keuzelijsten met aantallen erbij: elk genre, elke artiest en elk decennium dat in je kast voorkomt — plus *jaartal onbekend* en *genre onbekend* om juist de platen zonder gegevens op te sporen. Daarnaast kun je met *van* en *tot* op een periode filteren. Alles werkt tegelijk en naast het zoekveld en de locatietabs; boven de lijst staat wat er gefilterd is met één knop om alles weer los te laten.
 - **Echte genres, geen uitgiftetype.** Het genre komt uit de uitgave-groep in MusicBrainz (rock, jazz, soul, electronic), niet uit het soort uitgave; is daar niets bekend, dan valt de app terug op *Album*, *Single* enzovoort.
 - **Zoeken en opruimen.** Zoek op titel, artiest, jaar of label, en haal een plaat met één knop uit de verzameling. Dezelfde plaat op dezelfde plek telt op in plaats van dubbel te verschijnen.
+- **Printbare lijst en CSV.** Eén regel per plaat (titel met barcode, artiest, jaar, label, formaat, genre, plek, aantal en notitie), met de telling per plek eronder en de filters die je op dat moment hebt aanstaan. Dit staat *naast* de inventaris voor de verzekering: díe heeft de prijzen en blijft standaard verborgen achter `PLATEN_WAARDE_ZICHTBAAR=1`, terwijl deze lijst gewoon op de pagina staat.
+
+![De printbare platenlijst: de verzameling op papier, zonder bedragen](docs/img/platen-afdruk.jpg)
+
 - **Niemand hoeft dit te leren.** De app onthoudt wat je zelf invult; wat jij typt blijft leidend boven wat de databank zegt.
 
 | Platen op desktop | Platen op de telefoon |
@@ -478,6 +502,8 @@ npm start    # http://localhost:3000
 | --- | --- |
 | `server.js` | HTTP-server, SQLite-schema, API en de gecombineerde receptenlijst; verwijst de garderoberoutes door. |
 | `puzzels.js` | De puzzelverzameling: barcode opzoeken bij Open Products Facts, zelf invullen en onthouden per barcode, statussen (nieuw, mee bezig, gemaakt, uitgeleend), locaties en je eigen foto's. |
+| `uitgaven.js` | Wat er per maand uitgaat: de uitgaven zelf, het maandbudget per categorie met de waarschuwing vanaf tachtig procent, het jaaroverzicht en de printbare lijst met CSV. |
+| `public/uitgaven.js` | De uitgavenpagina: invullen, de maand doorschuiven, budgetten zetten en het jaaroverzicht tekenen. |
 | `beheer.js` | Beheerdersgedeelte: wachtwoord (scrypt), sessies, versienummer, controle bij GitHub en het aanvragen van een bijwerking via het vlagbestand. |
 | `public/beheer.js` | De beheerpagina: instellen, inloggen, versie tonen, bijwerken aanvragen en het logboek laten zien. |
 | `deploy/in-app-update.sh` | Het script dat als root de nieuwe versie ophaalt, overzet, herstart en zo nodig terugrolt (geïnstalleerd als `/usr/local/sbin/voorraadthuis-update`). |
@@ -523,6 +549,12 @@ npm start    # http://localhost:3000
 | `POST /api/beheer/wachtwoord` | Wachtwoord instellen (eerste keer) of wijzigen (met het huidige wachtwoord erbij). |
 | `POST /api/beheer/inloggen`, `POST /api/beheer/uitloggen` | Inloggen (met adempauze na acht verkeerde pogingen) en uitloggen. |
 | `POST /api/beheer/update` | Vraagt een bijwerking aan door het vlagbestand te schrijven; het script van de dienst doet de rest. |
+| `GET /api/uitgaven?maand=YYYY-MM` | Het overzicht van een maand: totaal, de uitgaven zelf, het budget per categorie en de keuzelijsten met wat je eerder invulde. |
+| `POST /api/uitgaven`, `PATCH/PUT/DELETE /api/uitgaven/<id>` | Een uitgave toevoegen, aanpassen of weghalen. |
+| `POST /api/uitgaven/budget` | Het maandbudget van één categorie zetten (leeg of nul haalt het weg). |
+| `GET /api/uitgaven/jaar?jaar=YYYY` | Het jaaroverzicht: twaalf maanden, het totaal, het gemiddelde, de grootste uitgave en de verdeling over winkels. |
+| `GET /api/uitgaven/lijst`, `/api/uitgaven/lijst.csv` | De printbare lijst van een maand en dezelfde gegevens als CSV. |
+| `GET /api/platen/afdruk`, `/api/platen/afdruk.csv` | De printbare lijst van je platenverzameling (of de verlanglijst met `?status=wens`) en dezelfde gegevens als CSV; de filters van het overzicht werken hier ook. |
 | `GET /api/puzzels/lijst` | De printbare lijst (HTML, A4 liggend) met dezelfde filters als het overzicht; `?status=uitgeleend` werkt hier dus ook. |
 | `GET /api/puzzels/lijst.csv` | Dezelfde lijst als CSV-bestand (puntkomma als scheiding). |
 | `GET/POST /api/puzzels`, `GET/PATCH/PUT/DELETE /api/puzzels/<id>` | De puzzelverzameling: lezen (met `?q=`, `?merk=`, `?stukken=`, `?status=` en `?locatie=`), toevoegen, wijzigen en verwijderen. Het antwoord bevat ook de keuzelijsten en de dozen-teller. |

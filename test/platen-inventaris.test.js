@@ -106,3 +106,73 @@ test('de platenfunctie is zichtbaar, maar de waarde en de inventaris staan stand
     if(vorige===undefined)delete process.env.PLATEN_WAARDE_ZICHTBAAR;else process.env.PLATEN_WAARDE_ZICHTBAAR=vorige;
   }
 });
+
+test('de printbare lijst van de verzameling staat gewoon op de pagina, zonder prijzen',async()=>{
+  await zetPlaat({titel:'Nevermind',artiest:'Nirvana',jaar:'1991',genre:'Rock',locatie:'Kast woonkamer'});
+  const r=await call('/api/platen/afdruk');
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('content-type'),/text\/html/);
+  const html=await r.text();
+  for(const stuk of ['Mijn platenverzameling','The Dark Side of the Moon','Fleetwood Mac','Nirvana','Kast woonkamer','Afdrukken of bewaar als PDF','platen/afdruk.csv']){
+    assert.ok(html.includes(stuk),`de lijst hoort ${stuk} te bevatten`);
+  }
+  assert.ok(html.includes('>Aantal<'),'het aantal exemplaren staat erbij');
+  assert.ok(html.includes('5 stuks'),'alles bij elkaar opgeteld');
+  assert.equal(html.includes('Toekomstige aankoop'),false,'de verlanglijst hoort hier niet tussen te staan');
+  // De waarde en de inventaris blijven standaard verborgen; deze lijst heeft geen prijzen.
+  assert.equal(html.includes('Prijs per stuk'),false);
+  assert.equal(html.includes('€ 55,00'),false);
+  assert.ok(html.includes('PLATEN_WAARDE_ZICHTBAAR=1'),'en dat staat er eerlijk bij');
+});
+
+test('de printbare lijst volgt de filters en de verlanglijst',async()=>{
+  const rock=await(await call('/api/platen/afdruk?genre=Rock')).text();
+  assert.ok(rock.includes('Nirvana'),'de Rock-plaat staat erin');
+  assert.equal(rock.includes('Fleetwood Mac'),false,'en de rest niet');
+  assert.ok(rock.includes('Filter: genre Rock'),'de filter staat er eerlijk boven');
+  const wens=await(await call('/api/platen/afdruk?status=wens')).text();
+  assert.ok(wens.includes('Mijn lp-verlanglijst'));
+  assert.ok(wens.includes('Toekomstige aankoop'));
+  assert.equal(wens.includes('Nevermind'),false,'de verzameling hoort niet op de verlanglijst te staan');
+});
+
+test('dezelfde lijst is er als CSV, met een puntkomma als scheiding',async()=>{
+  const r=await call('/api/platen/afdruk.csv');
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('content-type'),/text\/csv/);
+  assert.match(r.headers.get('content-disposition')||'',/attachment; filename="platen-verzameling-\d{4}-\d{2}-\d{2}\.csv"/);
+  const csv=await r.text();
+  const regels=csv.trim().split('\n');
+  assert.equal(regels[0],'titel;barcode;artiest;jaar;label;formaat;genre;plek;aantal;notitie');
+  assert.ok(regels.some(regel=>regel.startsWith('Nevermind;;Nirvana;1991')),'de plaat staat erin met puntkomma als scheiding');
+  assert.equal(csv.includes('€'),false,'zonder prijzen zolang de waarde verborgen is');
+  const wens=await call('/api/platen/afdruk.csv?status=wens');
+  assert.match(wens.headers.get('content-disposition')||'',/platen-verlanglijst-/);
+});
+
+test('met de waarde aangezet komen de prijzen er wél bij op de lijst',async()=>{
+  const vorige=process.env.PLATEN_WAARDE_ZICHTBAAR;
+  process.env.PLATEN_WAARDE_ZICHTBAAR='1';
+  try{
+    const html=await(await call('/api/platen/afdruk')).text();
+    assert.ok(html.includes('Prijs per stuk'),'de prijskolom hoort er dan te zijn');
+    assert.ok(html.includes('€ 55,00'),'met het totaal van de verzameling');
+    assert.ok(html.includes('geen prijs'),'en wat nog geen prijs heeft wordt gemeld');
+    const csv=await(await call('/api/platen/afdruk.csv')).text();
+    assert.match(csv.trim().split('\n')[0],/;prijs;totaal$/,'de CSV krijgt de prijskolommen erbij');
+  }finally{
+    if(vorige===undefined)delete process.env.PLATEN_WAARDE_ZICHTBAAR;else process.env.PLATEN_WAARDE_ZICHTBAAR=vorige;
+  }
+});
+
+test('de knoppen voor de printbare lijst staan zichtbaar op de platenpagina en nemen de filters mee',async()=>{
+  const html=await(await call('/')).text();
+  assert.ok(html.includes('id="platenAfdruk"'),'de printknop hoort er te zijn');
+  assert.ok(html.includes('id="platenAfdrukCsv"'),'en de CSV-knop');
+  assert.match(html,/<a class="btn" id="platenAfdruk"[^>]*href="\/api\/platen\/afdruk"/);
+  assert.equal(/<a class="btn" id="platenAfdruk"[^>]*hidden/.test(html),false,'en die horen zichtbaar te zijn');
+  assert.ok(html.includes('href="/api/platen/afdruk.csv"'),'de CSV-knop wijst naar de CSV-route');
+  const bundel=await(await call('/platen.js')).text();
+  assert.ok(bundel.includes('/api/platen/afdruk.csv'),'de pagina zet de filters door naar beide koppen');
+  assert.ok(bundel.includes("afdruk.href = `/api/platen/afdruk${staart}`"),'ook naar de printbare lijst');
+});

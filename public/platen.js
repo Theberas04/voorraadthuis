@@ -292,6 +292,12 @@
       if (staat.van) vraag.set('van', staat.van);
       if (staat.tot) vraag.set('tot', staat.tot);
     }
+    // De printbare lijst en de CSV nemen dezelfde filters mee als het overzicht.
+    const staart = vraag.toString() ? `?${vraag.toString()}` : '';
+    const afdruk = $('#platenAfdruk');
+    const afdrukCsv = $('#platenAfdrukCsv');
+    if (afdruk) afdruk.href = `/api/platen/afdruk${staart}`;
+    if (afdrukCsv) afdrukCsv.href = `/api/platen/afdruk.csv${staart}`;
     const gegevens = await api(`/api/platen${vraag.toString() ? '?' + vraag.toString() : ''}`);
     gegevens.alleTotaal = (gegevens.keuzelijsten && gegevens.keuzelijsten.locaties || []).reduce((som, l) => som + l.aantal, 0) || gegevens.totaal;
     teken(gegevens);

@@ -666,6 +666,156 @@ ${w.perLocatie.length > 1 ? w.perLocatie.map(locatieRegel).join('') : ''}
     return regels.join('\n') + '\n';
   }
 
+  // ---- Printbare lijst (en CSV) van de verzameling -----------------------------
+  // Anders dan de inventaris voor de verzekering - die heeft prijzen en staat standaard
+  // verborgen - staat deze lijst gewoon op de pagina: je verzameling op papier of als
+  // CSV-bestand, met dezelfde filters als het overzicht. Prijzen komen er alleen bij
+  // als de waarde zichtbaar is aangezet.
+  function waardeZichtbaar(){
+    return process.env.PLATEN_WAARDE_ZICHTBAAR === '1';
+  }
+
+  function afdrukFilters(url){
+    const q = (naam, max) => { const w = url.searchParams.get(naam); return w === null ? null : leeg(w, max); };
+    return {
+      locatie: q('locatie', 120),
+      genre: q('genre', 80),
+      artiest: q('artiest', 160),
+      decennium: q('decennium', 12),
+      van: q('van', 8),
+      tot: q('tot', 8),
+      zoekterm: (q('q', 60) || '').toLowerCase(),
+      gewenst: url.searchParams.get('status') === 'wens',
+    };
+  }
+
+  function filterTekst(filters){
+    const delen = [];
+    if (filters.gewenst) delen.push('alleen de verlanglijst');
+    if (filters.locatie) delen.push(`plek ${filters.locatie === 'leeg' ? 'zonder plek' : filters.locatie}`);
+    if (filters.genre) delen.push(`genre ${filters.genre === ONBEKEND ? 'onbekend' : filters.genre}`);
+    if (filters.artiest) delen.push(`artiest ${filters.artiest === ONBEKEND ? 'onbekend' : filters.artiest}`);
+    if (filters.decennium) delen.push(filters.decennium === ONBEKEND ? 'zonder jaartal' : `jaren ${filters.decennium}`);
+    if (filters.van) delen.push(`vanaf ${filters.van}`);
+    if (filters.tot) delen.push(`tot ${filters.tot}`);
+    if (filters.zoekterm) delen.push(`zoekterm "${filters.zoekterm}"`);
+    return delen.join(' · ');
+  }
+
+  function afdrukQuery(filters){
+    const vraag = new URLSearchParams();
+    if (filters.gewenst) vraag.set('status', 'wens');
+    if (filters.locatie) vraag.set('locatie', filters.locatie);
+    if (filters.genre) vraag.set('genre', filters.genre);
+    if (filters.artiest) vraag.set('artiest', filters.artiest);
+    if (filters.decennium) vraag.set('decennium', filters.decennium);
+    if (filters.van) vraag.set('van', filters.van);
+    if (filters.tot) vraag.set('tot', filters.tot);
+    if (filters.zoekterm) vraag.set('q', filters.zoekterm);
+    const tekst = vraag.toString();
+    return tekst ? `?${tekst}` : '';
+  }
+
+  function afdrukRijen(filters){
+    // zeef() levert de rijen al in de vorm van de pagina (met aantal en prijs als getal).
+    const rijen = zeef(filters);
+    return rijen.map((r) => ({
+      ...r,
+      prijsTekst: r.prijs == null ? '' : `€ ${bedrag(r.prijs)}`,
+      totaalTekst: r.prijs == null ? '' : `€ ${bedrag(Number(r.prijs) * (Number(r.aantal) || 0))}`,
+    }));
+  }
+
+  function afdrukHtml(filters){
+    const rijen = afdrukRijen(filters);
+    const stuks = rijen.reduce((som, r) => som + (Number(r.aantal) || 0), 0);
+    const metPrijs = rijen.filter((r) => r.prijs != null);
+    const totaalPrijs = metPrijs.reduce((som, r) => som + Number(r.prijs) * (Number(r.aantal) || 0), 0);
+    const zonderPrijs = rijen.length - metPrijs.length;
+    const prijzen = waardeZichtbaar();
+    const perLocatie = telPerLocatie(rijen);
+    const regel = (r) => `<tr>
+      <td>${veilig(r.titel)}${r.barcode ? `<br><span class="code">${veilig(r.barcode)}</span>` : ''}</td>
+      <td>${veilig(r.artiest)}</td>
+      <td>${veilig(r.jaar)}</td>
+      <td>${veilig(r.label)}</td>
+      <td>${veilig(r.formaat)}</td>
+      <td>${veilig(r.genre)}</td>
+      <td>${veilig(r.locatie)}</td>
+      <td class="num">${r.aantal}</td>
+      ${prijzen ? `<td class="num">${r.prijs == null ? '<em>geen prijs</em>' : r.prijsTekst}</td><td class="num">${r.prijs == null ? '—' : r.totaalTekst}</td>` : ''}
+      <td>${veilig(r.notitie)}</td>
+    </tr>`;
+    const kolommen = prijzen ? 10 : 8;
+    const locatieRegel = (l) => `<tr><th colspan="6">${veilig(l.locatie || 'Zonder plek')}</th><th class="num">${l.aantal}</th><th class="num">${l.stuks} stuks</th>${prijzen ? '<td colspan="2"></td>' : ''}</tr>`;
+    return `<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mijn platenverzameling</title>
+<style>
+  :root{color-scheme:light}
+  body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c2822;background:#fff;margin:24px auto;max-width:1400px;padding:0 18px}
+  h1{font-size:22px;margin:0 0 6px}
+  p.meta{margin:0 0 4px;color:#43574b}
+  p.uitleg{margin:0 0 14px;color:#5d6b62;font-size:13px}
+  button{font:inherit;background:#173c32;color:#fff;border:0;border-radius:9px;padding:9px 14px;cursor:pointer}
+  a.csv{margin-left:10px;color:#173c32}
+  table{border-collapse:collapse;width:100%;margin-top:14px;font-size:12.5px}
+  th,td{border:1px solid #dbe7d7;padding:5px 7px;text-align:left;vertical-align:top}
+  thead th{background:#f3f7f1;white-space:nowrap}
+  tfoot th,tfoot td{background:#f3f7f1;font-weight:600}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .code{color:#5d6b62;font-size:11px}
+  .alleen-papier{display:none}
+  @page{size:A4 landscape;margin:12mm}
+  @media print{button,a.csv,.alleen-scherm{display:none} .alleen-papier{display:inline} body{margin:0;max-width:none} thead th{background:#eee}}
+</style></head>
+<body>
+<h1>${filters.gewenst ? 'Mijn lp-verlanglijst' : 'Mijn platenverzameling'}</h1>
+<p class="meta">Opgesteld op ${veilig(vandaag())} · ${rijen.length} ${rijen.length === 1 ? 'plaat' : 'platen'} · ${stuks} ${stuks === 1 ? 'exemplaar' : 'exemplaren'}${prijzen && metPrijs.length ? ` · totaal ${veilig('€ ' + bedrag(totaalPrijs))}${zonderPrijs ? ` · ${zonderPrijs} zonder prijs` : ''}` : ''}</p>
+${filterTekst(filters) ? `<p class="meta">Filter: ${veilig(filterTekst(filters))}</p>` : ''}
+<p class="uitleg"><span class="alleen-scherm">Afdrukken of bewaren als PDF: gebruik de knop hieronder of Ctrl/Cmd + P (het blad staat op A4 liggend). Dezelfde lijst is er ook als <a class="csv" href="/api/platen/afdruk.csv${afdrukQuery(filters)}">CSV-bestand</a> voor een spreadsheet.</span><span class="alleen-papier">Deze lijst is op A4 liggend gemaakt; bewaar hem als PDF via Ctrl/Cmd + P.</span></p>
+<button type="button" onclick="window.print()">🖨 Afdrukken of bewaar als PDF</button>
+<table>
+<thead><tr><th>Titel</th><th>Artiest</th><th>Jaar</th><th>Label</th><th>Formaat</th><th>Genre</th><th>Plek</th><th class="num">Aantal</th>${prijzen ? '<th class="num">Prijs per stuk</th><th class="num">Totaal</th>' : ''}<th>Notitie</th></tr></thead>
+<tbody>${rijen.map(regel).join('')}</tbody>
+<tfoot>
+<tr><th colspan="${prijzen ? 6 : 6}">Totaal</th><th class="num">${rijen.length}</th><th class="num">${stuks} stuks</th>${prijzen ? `<td class="num"></td><td class="num">${metPrijs.length ? veilig('€ ' + bedrag(totaalPrijs)) : '—'}</td>` : ''}<td class="num"></td></tr>
+${perLocatie.length > 1 ? perLocatie.map(locatieRegel).join('') : ''}
+</tfoot>
+</table>
+${prijzen ? '' : `<p class="uitleg">De bedragen en de inventaris voor de verzekering staan op een aparte lijst; die is standaard verborgen (zet <code>PLATEN_WAARDE_ZICHTBAAR=1</code> in de dienst om hem te tonen).</p>`}
+</body></html>`;
+  }
+
+  function telPerLocatie(rijen){
+    const map = new Map();
+    for (const r of rijen) {
+      const naam = String(r.locatie || '').trim();
+      const vorige = map.get(naam) || {locatie: naam, aantal: 0, stuks: 0};
+      vorige.aantal += 1;
+      vorige.stuks += Number(r.aantal) || 0;
+      map.set(naam, vorige);
+    }
+    return [...map.values()].sort((a, b) => b.aantal - a.aantal || a.locatie.localeCompare(b.locatie, 'nl'));
+  }
+
+  function afdrukCsv(filters){
+    const rijen = afdrukRijen(filters);
+    const prijzen = waardeZichtbaar();
+    const veld = (waarde) => {
+      const tekst = String(waarde ?? '');
+      return /[";\n]/.test(tekst) ? `"${tekst.replace(/"/g, '""')}"` : tekst;
+    };
+    const kop = ['titel', 'barcode', 'artiest', 'jaar', 'label', 'formaat', 'genre', 'plek', 'aantal', 'notitie'].concat(prijzen ? ['prijs', 'totaal'] : []);
+    const regels = [kop.join(';')];
+    for (const r of rijen) {
+      const rij = [veld(r.titel), veld(r.barcode), veld(r.artiest), veld(r.jaar), veld(r.label), veld(r.formaat), veld(r.genre), veld(r.locatie), r.aantal, veld(r.notitie)];
+      if (prijzen) rij.push(r.prijs == null ? '' : bedrag(r.prijs), r.prijs == null ? '' : bedrag(Number(r.prijs) * (Number(r.aantal) || 0)));
+      regels.push(rij.join(';'));
+    }
+    return regels.join('\n') + '\n';
+  }
+
   function bewaarCache(code, gegevens) {
     db.prepare(`INSERT INTO plaat_cache(barcode,titel,artiest,jaar,label,formaat,genre,hoes,mbid,gevonden,fetched_at)
         VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
@@ -975,6 +1125,21 @@ ${w.perLocatie.length > 1 ? w.perLocatie.map(locatieRegel).join('') : ''}
       return stuur(res, 200, antwoord(rijen, Object.fromEntries(Object.entries(filters).filter(([, w]) => w))));
     }
     if (pad === '/api/platen/keuzelijsten' && req.method === 'GET') return stuur(res, 200, keuzelijsten());
+    // De printbare lijst van de verzameling (en als CSV): dezelfde filters als het
+    // overzicht. Staat vóór de routes met een nummer, zodat 'afdruk' geen id wordt.
+    if ((pad === '/api/platen/afdruk' || pad === '/api/platen/afdruk.csv') && req.method === 'GET') {
+      const filters = afdrukFilters(url);
+      if (pad.endsWith('.csv')) {
+        res.writeHead(200, {
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': `attachment; filename="platen-${filters.gewenst ? 'verlanglijst' : 'verzameling'}-${vandaag()}.csv"`,
+          'cache-control': 'no-store',
+        });
+        return res.end(afdrukCsv(filters));
+      }
+      res.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store'});
+      return res.end(afdrukHtml(filters));
+    }
     if (pad === '/api/platen/lijst' && req.method === 'GET') return stuur(res, 200, {
       aantal: aantalInTabel(), discogsAantal: aantalDiscogsCodes(), discogsUitgaven: aantalDiscogsUitgaven(),
       totaalUniekeBarcodes: totaalUniekeBarcodes(), bestand: lpBestand(),
@@ -1068,7 +1233,7 @@ ${w.perLocatie.length > 1 ? w.perLocatie.map(locatieRegel).join('') : ''}
     return stuur(res, 404, { error: 'Onbekende platenroute.' });
   }
 
-  return { handle, alles, lijst, locaties, keuzelijsten, zeef, zoek, voegToe, wijzig, verwijder, bewaarHoes, aantalInTabel, waarde, inventarisHtml, inventarisCsv };
+  return { handle, alles, lijst, locaties, keuzelijsten, zeef, zoek, voegToe, wijzig, verwijder, bewaarHoes, aantalInTabel, waarde, inventarisHtml, inventarisCsv, afdrukHtml, afdrukCsv, afdrukFilters, waardeZichtbaar };
 }
 
 module.exports = { createPlaten, barcodeVarianten, kiesUitgave };
