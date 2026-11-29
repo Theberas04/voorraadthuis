@@ -91,9 +91,9 @@ test('de app serveert zelf de gezondheidscontrole op /healthz (geen nginx meer)'
 test('de app serveert de pagina zelf, zonder tussenlaag',async()=>{const html=await(await call('/')).text();assert.ok(html.includes('VoorraadThuis'));assert.ok(html.includes('Receptenboek'));});
 test('het webapp-manifest maakt installatie op de telefoon mogelijk',async()=>{const manifest=await(await call('/manifest.webmanifest')).json();assert.equal(manifest.lang,'nl');assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/');assert.equal(manifest.theme_color,'#173c32');assert.ok(manifest.icons.some(i=>i.sizes==='192x192'));assert.ok(manifest.icons.some(i=>i.sizes==='512x512'));assert.ok(manifest.icons.some(i=>i.purpose==='maskable'))});
 test('de pagina is ingericht voor mobiel gebruik',async()=>{const html=await(await call('/')).text();assert.match(html,/name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/);assert.match(html,/rel="manifest" href="\/manifest\.webmanifest"/);assert.match(html,/rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);assert.match(html,/@media\(max-width:760px\)/);assert.match(html,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-assert.match(html,/<button data-page="profielen">Profielen<\/button>/);
+assert.equal(/data-page="profielen"/.test(html),false,'profielen zit nu in het beheer, niet meer in de bovenbalk');
 assert.match(html,/id="smsRecipient"/);assert.match(html,/font-size:16px/);assert.match(html,/env\(safe-area-inset-bottom\)/);assert.match(html,/recipeLimit:24/);assert.match(html,/recipeMore/);assert.match(html,/serviceWorker/)});
-test('de platenbundel en offline-cache krijgen een nieuwe versie bij updates',async()=>{const html=await(await call('/')).text();assert.match(html,/platen\.js\?v=6/,'een nieuwe URL voorkomt dat de oude platen.js uit de cache komt');const worker=await(await call('/sw.js')).text();assert.match(worker,/voorraadthuis-v20/,'de activatie moet de oude PWA-cache opruimen');assert.match(worker,/\/barcode-scan\.js/,'offline app moet scanner-helper in de shell-cache opnemen');});
+test('de platenbundel en offline-cache krijgen een nieuwe versie bij updates',async()=>{const html=await(await call('/')).text();assert.match(html,/platen\.js\?v=6/,'een nieuwe URL voorkomt dat de oude platen.js uit de cache komt');const worker=await(await call('/sw.js')).text();assert.match(worker,/voorraadthuis-v21/,'de activatie moet de oude PWA-cache opruimen');assert.match(worker,/\/barcode-scan\.js/,'offline app moet scanner-helper in de shell-cache opnemen');});
 
 test('de kledingkast-tab hoort bij dezelfde app',async()=>{const html=await(await call('/')).text();assert.match(html,/<button data-page="kast">Kleding<\/button>/);assert.match(html,/<section class="view" id="page-kast" hidden>/);});
 test('de garderobe-config biedt categorieën aan met AI uit',async()=>{const r=await call('/api/kast/config');assert.equal(r.status,200);const config=await r.json();assert.ok(config.categories.includes('schoenen'));assert.equal(config.ai.enabled,false);});
@@ -501,4 +501,26 @@ test('elk bestand dat de server nodig heeft komt mee met installeren en bijwerke
       assert.ok(inhoud.includes(bestand),`${script} kent ${bestand} niet, terwijl de server het nodig heeft`);
     }
   }
+});
+
+test('de bovenbalk houdt Beheer helemaal achteraan en Profielen zit er niet meer in',async()=>{
+  const html=await(await call('/')).text();
+  const balk=html.slice(html.indexOf('<nav class="nav"'),html.indexOf('</nav>')+6);
+  const volgorde=[...balk.matchAll(/data-page="([a-z]+)"/g)].map(stuk=>stuk[1]);
+  assert.deepEqual(volgorde,['stock','recipes','kast','platen','puzzels','uitgaven','calendar','shopping','beheer'],'Beheer hoort de laatste knop te zijn');
+  assert.ok(balk.trimEnd().endsWith('<button data-page="beheer">⚙ Beheer</button></nav>'),'en meteen achter de laatste knop te staan');
+});
+
+test('de profielen zitten in het beheergedeelte, achter het wachtwoord',async()=>{
+  const html=await(await call('/')).text();
+  const beheer=html.indexOf('id="page-beheer"');
+  const profielen=html.indexOf('id="page-profielen"');
+  assert.ok(beheer>0&&profielen>beheer,'de profielenpagina hoort na het begin van het beheer te staan');
+  const deel=html.slice(beheer,html.indexOf('</section>',html.indexOf('id="smsLog"')));
+  for(const stuk of ['id="beheerTabs"','data-beheer="profielen"','id="page-profielen"','id="profileForm"','id="profileList"','id="smsTest"','id="beheerUitloggen"']){
+    assert.ok(deel.includes(stuk),`het beheergedeelte hoort ${stuk} te bevatten`);
+  }
+  assert.match(html,/<section class="beheerDeel" id="page-profielen" hidden>/,'en die begint verborgen te staan');
+  assert.match(html,/#beheerTabs\[hidden\],#page-profielen\[hidden\]\{display:none!important\}/,'zodat verbergen ook echt verbergt');
+  assert.equal(/class="view" id="page-profielen"/.test(html),false,'het is geen eigen pagina meer bij het wisselen van tab');
 });

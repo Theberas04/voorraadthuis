@@ -147,17 +147,35 @@ test('het wachtwoord wijzigen vraagt het huidige wachtwoord', async () => {
 
 test('de beheerpagina zit in de app en de dienst kent de nieuwe bestanden', async () => {
   const html = await (await call('/')).text();
-  assert.ok(html.includes('<script src="beheer.js?v=1">'), 'de beheerpagina hoort geladen te worden');
+  assert.ok(html.includes('<script src="beheer.js?v=2">'), 'de beheerpagina hoort geladen te worden');
   assert.ok(/<button data-page="beheer">/.test(html), 'met een eigen tab');
   for (const id of ['page-beheer', 'beheerInstellen', 'beheerInlogForm', 'beheerNieuwWachtwoord', 'beheerPaneel', 'beheerNu', 'beheerBeschikbaar', 'beheerControleer', 'beheerUpdate', 'beheerBezig', 'beheerSysteem', 'beheerLog', 'beheerWijzigForm', 'beheerUitloggen', 'beheerNotice']) {
     assert.ok(html.includes(`id="${id}"`), `het onderdeel ${id} hoort er te zijn`);
   }
   assert.ok(html.includes("name==='beheer'&&window.BeheerPagina"), 'de pagina hoort te laden als je de tab opent');
   assert.ok(html.includes('ADMIN_WACHTWOORD'), 'de noodroute voor een vergeten wachtwoord staat erbij');
-  const script = await (await call('/beheer.js?v=1')).text();
+  const script = await (await call('/beheer.js?v=2')).text();
   assert.ok(script.includes("'x-voorraadthuis': 'beheer'"), 'elke aanvraag gaat met de eigen kop');
   assert.ok(script.includes('/api/beheer/status'), 'en de pagina leest de status');
   const sw = await (await call('/sw.js')).text();
-  assert.ok(sw.includes("'voorraadthuis-v20'"), 'de cachenaam is opgehoogd');
-  assert.ok(sw.includes("'/beheer.js?v=1'"), 'en de beheerpagina staat in de voorraadlijst');
+  assert.ok(sw.includes("'voorraadthuis-v21'"), 'de cachenaam is opgehoogd');
+  assert.ok(sw.includes("'/beheer.js?v=2'"), 'en de beheerpagina staat in de voorraadlijst');
+});
+
+test('het beheergedeelte heeft twee delen en de tabbalk komt pas na inloggen',async()=>{
+  const script=await(await call('/beheer.js?v=2')).text();
+  assert.ok(script.includes("deel: 'bijwerken'"),'bijwerken is het deel dat je standaard ziet');
+  assert.ok(script.includes("staat.deel = knop.dataset.beheer === 'profielen' ? 'profielen' : 'bijwerken'"),'de tabbalk kiest het deel');
+  assert.match(script,/tabs\.hidden = !ingelogd/,'zonder sessie zie je de tabbalk niet');
+  assert.match(script,/profielen\.hidden = !\(ingelogd && staat\.deel === 'profielen'\)/,'en de profielen dus ook niet');
+  assert.match(script,/paneel\.hidden = !\(ingelogd && staat\.deel !== 'profielen'\)/,'de twee delen staan nooit tegelijk open');
+  assert.ok(script.includes("if (!ingelogd) staat.deel = 'bijwerken'"),'uitloggen brengt je terug bij het eerste deel');
+  const html=await(await call('/')).text();
+  assert.match(html,/<div class="tabs" id="beheerTabs" hidden/,'de tabbalk begint verborgen');
+  // Het beheer mag op een telefoon niet buiten het scherm lopen: een grid met max-width
+  // duwt zijn kolom op de min-content breedte (hier 693 px in een scherm van 390) als je
+  // hem niet laat krimpen. Deze twee regels houden dat tegen.
+  assert.match(html,/\.beheerVak\{display:grid;gap:14px;max-width:720px;grid-template-columns:minmax\(0,1fr\)\}/,'het beheervak moet kunnen krimpen');
+  assert.match(html,/\.beheerVak>\*\{min-width:0\}/,'en de panelen erin ook');
+  assert.match(html,/\.beheerVak code\{overflow-wrap:anywhere\}/,'een lang console-opdracht mag de pagina niet breder maken');
 });

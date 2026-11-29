@@ -169,15 +169,23 @@ Alles in één app: **voorraad en boodschappen**, **receptenboek met kookpot**, 
 
 **Rondleiding in beeld (23 seconden):** [`docs/img/voorraadthuis-eigen-recepten.mp4`](docs/img/voorraadthuis-eigen-recepten.mp4) — het receptenboek, een eigen recept met foto en dieetkeuze, het invulformulier en het dieetfilter op een rij.
 
-### Beheer: versie en bijwerken
+### Beheer: versie, bijwerken en profielen
 
-Achter de tab **⚙ Beheer** zit een klein beheerdersgedeelte met een eigen wachtwoord. Daar zie je:
+Achter de tab **⚙ Beheer** — helemaal achteraan in de bovenbalk — zit het beheerdersgedeelte met een eigen wachtwoord. Het heeft twee delen, die je met een tabbalk omschakelt: **Versie en bijwerken** en **Profielen en sms**. In het eerste deel zie je:
 
 - **wat er nu draait** (versienummer, datum en de titel van die wijziging);
 - **wat er bij GitHub klaarstaat**, met een knop **Controleer op updates**;
 - de knop **Bijwerken**, die de nieuwe versie ophaalt, controleert, overzet en de app herstart — met de **vorige versie als terugvaloptie** en het **logboek** van de laatste keer erbij (zie `deploy/in-app-update.sh`).
 
-![Het beheergedeelte: versie, beschikbare update, bijwerken en het logboek](docs/img/beheer.jpg)
+![Het beheergedeelte: de tabbalk, de versie, de beschikbare update en de bijwerk-knop](docs/img/beheer.jpg)
+
+Onder **Profielen en sms** staan de huisgenoten met hun telefoonnummers, rollen en notities, plus het sms-kanaal en het logboek van de laatste berichten. Dat hoorde eerst bij een eigen tab **Profielen**; sinds het beheer bestaat zit het daar achter het wachtwoord, zodat je het niet per ongeluk open hebt staan.
+
+![De profielen en het sms-kanaal binnen het beheergedeelte](docs/img/beheer-profielen.jpg)
+
+De tabbalk, de panelen en de profielenlijst zijn ook op een telefoon nagerekend (390 px breed, geen overloop en geen afgesneden tekst):
+
+![Het beheergedeelte op een telefoon](docs/img/beheer-mobiel.jpg)
 
 De eerste keer stel je het wachtwoord zelf in; daarna vraagt de app erom:
 
@@ -591,7 +599,7 @@ Het garderobe-onderdeel begon als een zelfstandige app (Kledingkast, MIT) en is 
 
 ## Profielen en SMS
 
-In de tab **Profielen** zet je huisgenoten neer met hun gegevens: naam, telefoonnummer, e-mail, rol en een notitie. Telefoonnummers worden in internationale notatie opgeslagen; invoer met of zonder landcode wordt genormaliseerd. Eén profiel kan de standaardontvanger zijn; dat profiel staat dan vooraan in de keuzelijst op de boodschappenlijst (andere profielen met een nummer blijven kiesbaar).
+In **Beheer → Profielen en sms** zet je huisgenoten neer met hun gegevens: naam, telefoonnummer, e-mail, rol en een notitie. Telefoonnummers worden in internationale notatie opgeslagen; invoer met of zonder landcode wordt genormaliseerd. Eén profiel kan de standaardontvanger zijn; dat profiel staat dan vooraan in de keuzelijst op de boodschappenlijst (andere profielen met een nummer blijven kiesbaar).
 
 De knop **Verstuur via SMS** op de boodschappenlijst stuurt de hele lijst naar het nummer van het gekozen profiel. Er zijn vier kanalen:
 

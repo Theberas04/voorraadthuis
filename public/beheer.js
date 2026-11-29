@@ -4,7 +4,7 @@
 (function () {
   const $ = (kies) => document.querySelector(kies);
   const esc = (tekst) => String(tekst == null ? '' : tekst).replace(/[&<>"']/g, (t) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[t]));
-  const staat = {gegevens: null, tik: null, kijk: null, gestart: false};
+  const staat = {gegevens: null, tik: null, kijk: null, gestart: false, deel: 'bijwerken'};
 
   async function api(pad, opties = {}) {
     const antwoord = await fetch(pad, {
@@ -29,11 +29,33 @@
     return d.toLocaleString('nl-NL', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
   }
 
+  // Het beheergedeelte heeft twee delen: de versie met de bijwerk-knop, en de profielen
+  // met de sms-instellingen. De tabbalk verschijnt pas als je bent ingelogd; zonder
+  // sessie blijft alleen het inlog- (of instel)venster staan.
+  function toonDeel() {
+    const ingelogd = Boolean((staat.gegevens || {}).ingelogd);
+    if (!ingelogd) staat.deel = 'bijwerken';
+    const tabs = $('#beheerTabs');
+    if (tabs) {
+      tabs.hidden = !ingelogd;
+      tabs.querySelectorAll('[data-beheer]').forEach((knop) => {
+        const aan = knop.dataset.beheer === staat.deel;
+        knop.classList.toggle('active', aan);
+        knop.setAttribute('aria-selected', aan ? 'true' : 'false');
+      });
+    }
+    const paneel = $('#beheerPaneel');
+    if (paneel) paneel.hidden = !(ingelogd && staat.deel !== 'profielen');
+    const profielen = $('#page-profielen');
+    if (profielen) profielen.hidden = !(ingelogd && staat.deel === 'profielen');
+  }
+
   function toon() {
     const gegevens = staat.gegevens || {};
     $('#beheerInstellen').hidden = Boolean(gegevens.ingesteld);
     $('#beheerInloggen').hidden = !gegevens.ingesteld || Boolean(gegevens.ingelogd);
     $('#beheerPaneel').hidden = !gegevens.ingelogd;
+    toonDeel();
     $('#beheerTitel').textContent = gegevens.ingelogd ? 'Beheer' : (gegevens.ingesteld ? 'Beheer — inloggen' : 'Beheer — wachtwoord instellen');
     if (!gegevens.ingelogd) return;
 
@@ -121,8 +143,16 @@
     });
     $('#beheerUitloggen').addEventListener('click', async () => {
       await api('/api/beheer/uitloggen', {method: 'POST'});
+      staat.deel = 'bijwerken';
       meld('Je bent uitgelogd.');
       await laad(false);
+    });
+    const tabs = $('#beheerTabs');
+    if (tabs) tabs.addEventListener('click', (gebeurtenis) => {
+      const knop = gebeurtenis.target.closest('[data-beheer]');
+      if (!knop) return;
+      staat.deel = knop.dataset.beheer === 'profielen' ? 'profielen' : 'bijwerken';
+      toonDeel();
     });
     $('#beheerWijzigForm').addEventListener('submit', async (gebeurtenis) => {
       gebeurtenis.preventDefault();
