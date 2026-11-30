@@ -80,6 +80,22 @@ behalve de camera op de telefoon.
 
 Open de app via `https://<LXC-IP>/`, accepteer eenmalig de waarschuwing van het zelfondertekende certificaat en kies **Toevoegen aan startscherm** (iOS/Safari) of **App installeren** (Android/Chrome). De app opent dan zonder adresbalk en houdt de laatst geladen pagina bij tot de server bereikbaar is. Op `http://<LXC-IP>/` blijven de app en handmatige barcode-invoer werken, maar de camera is alleen beschikbaar via HTTPS. De LXC-app serveert HTTPS zelf op poort 443; er is geen omgekeerde proxy nodig.
 
+#### Offline scannen
+
+Met de app op je startscherm kun je blijven scannen als de server even niet bereikbaar is — geen wifi, of je bent ergens anders. Wat je dan scant gaat naar de **scanwachtrij** in de app zelf:
+
+- De barcode wordt niet opgezocht: dat kan zonder verbinding niet. De scan komt in de wachtrij met wat je zelf invulde; laat je de naam leeg, dan zoekt de app hem op zodra er weer verbinding is.
+- In de voorraadtab zie je wat er wacht — *Nog 3 scans wachten op internet (6 stuks)* — met per regel de barcode en wat je invulde, en een ✕ om er één weg te gooien.
+- Vul je de naam of de hoeveelheid alsnog in en druk je op **Voeg toe aan voorraad**, dan hoort dat bij dezelfde scan: die regel wordt bijgewerkt in plaats van dubbel geteld. Scan je hetzelfde product nog eens, dan telt het aantal wél op.
+- Zodra er weer verbinding is gaat de wachtrij er automatisch uit: de app probeert het bij het opnieuw verbinden en vraagt de browser om het ook te doen als de app dichtstaat (achtergrondsynchronisatie). Daarna ververst de voorraad zichzelf en lees je wat er is toegevoegd: *2 scans uit de wachtrij toegevoegd aan je voorraad.*
+- Zonder verbinding zie je de **laatst bekende** voorraad en boodschappenlijst, met de eerlijke melding dat je offline bent en dat het om die laatst bekende stand gaat.
+
+Op een iPhone of iPad bestaat achtergrondsynchronisatie niet; daar gaat de wachtrij eruit zodra je de app weer opent of de app zelf verbinding krijgt. Dat staat er in de app ook zo, zonder mooie beloftes.
+
+| Op de computer | Op de telefoon |
+| --- | --- |
+| ![De offline-melding, de melding bij het toevoegen en de scanwachtrij](docs/img/offline-scannen.jpg) | ![De scanwachtrij op de telefoon](docs/img/offline-scannen-mobiel.jpg) |
+
 <details>
 <summary>Schermafbeeldingen op desktop</summary>
 
@@ -522,6 +538,7 @@ npm start    # http://localhost:3000
 | `wardrobe.js` | Het garderobe-onderdeel (Kledingkast): kledingkasten, kleding, was, setjes, draaghistorie en de adviesregels. |
 | `platen.js` | De platenverzameling: lp's met barcodeherkenning via MusicBrainz, hoezen uit het Cover Art Archive en de verzameling per locatie. |
 | `public/index.html` | De hele webpagina: opmaak, mobiele indeling en app-logica van alle tabs. |
+| `public/scanwachtrij.js` | De scanwachtrij: wat je zonder verbinding scant, met dezelfde lijst in de pagina en in de service worker (achtergrondsynchronisatie). |
 | `public/manifest.webmanifest`, `public/sw.js`, `public/favicon.svg`, `public/icon-*.png` | Pictogrammen en webapp-manifest voor installatie op de telefoon. |
 | `recipes-international.js` | 110 eigen Nederlandstalige thuisvarianten. |
 | `recipes-open.js` | Normalisatie én Nederlandse vertaling van de 9.692 geïmporteerde recepten, met bron en licentie. |

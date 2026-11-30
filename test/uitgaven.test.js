@@ -254,7 +254,7 @@ test('de uitgavenpagina zit in de app en de jaarstaaf staat op de hoogte-as', as
   assert.doesNotMatch(script, /jaarKolom[\s\S]{0,120}width:\$\{/, 'geen breedte voor de jaarstaven');
 
   const sw = await (await call('/sw.js')).text();
-  assert.ok(sw.includes("'voorraadthuis-v21'"), 'de cachenaam is opgehoogd');
+  assert.ok(sw.includes("'voorraadthuis-v22'"), 'de cachenaam is opgehoogd');
   assert.ok(sw.includes("'/uitgaven.js?v=1'"), 'en de pagina staat in de voorraadlijst');
 });
 

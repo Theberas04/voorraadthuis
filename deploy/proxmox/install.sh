@@ -37,6 +37,7 @@ FILES=(
   "public/qr.js"
   "public/beheer.js"
   "public/uitgaven.js"
+  "public/scanwachtrij.js"
   "public/favicon.svg"
   "public/manifest.webmanifest"
   "public/sw.js"
