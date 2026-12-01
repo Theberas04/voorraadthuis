@@ -47,6 +47,25 @@
     toonHoes(plaat.hoes || '');
   }
 
+  // De velden zoals ze naar de server gaan; de wachtrij gebruikt precies dezelfde, zodat een
+  // plaat die je offline scant later met dezelfde gegevens wordt verstuurd.
+  function plaatVelden(code, gewenst) {
+    return {
+      barcode: String(code || waarde('#plaatBarcode')).replace(/\D/g, ''),
+      titel: waarde('#plaatTitel'),
+      artiest: waarde('#plaatArtiest'),
+      jaar: waarde('#plaatJaar'),
+      label: waarde('#plaatLabel'),
+      formaat: waarde('#plaatFormaat'),
+      genre: ($('#plaatNotitie') && $('#plaatNotitie').dataset.genre) || '',
+      hoes: $('#plaatHoes') && $('#plaatHoes').getAttribute('src') ? $('#plaatHoes').src : '',
+      locatie: gewenst ? '' : waarde('#plaatLocatie'),
+      notitie: waarde('#plaatNotitie'),
+      aantal: waarde('#plaatAantal') || 1,
+      gewenst: !!gewenst,
+    };
+  }
+
   async function zoekBarcode(code, geforceerd) {
     const schoon = String(code || '').replace(/\D/g, '');
     const vak = $('#plaatZoekVak');
@@ -80,6 +99,11 @@
       const opnieuw = $('#plaatOpnieuw');
       if (opnieuw) opnieuw.onclick = () => zoekBarcode(schoon, true);
     } catch (fout) {
+      if (window.WachtrijScan && window.WachtrijScan.isNetwerkfout(fout)) {
+        await window.WachtrijScan.zetInWachtrij({soort: 'plaat', code: schoon, naam: '', aantal: 1, velden: plaatVelden(schoon, false)}, 'scan', vak, true);
+        meld('Je bent offline: de plaat staat in de wachtrij en gaat eruit zodra je weer internet hebt.');
+        return;
+      }
       vak.innerHTML = `<strong>Opzoeken mislukt</strong><span class="mutedlink">${esc(fout.message)}</span>`;
     }
   }
@@ -341,6 +365,10 @@
       staat.gewenst = zetOpVerlanglijst && !uitkomst.alInVerzameling;
       await laad();
     } catch (fout) {
+      if (window.WachtrijScan && window.WachtrijScan.isNetwerkfout(fout)) {
+        await window.WachtrijScan.zetInWachtrij({soort: 'plaat', code: gegevens.barcode, naam: gegevens.titel, aantal: Number(gegevens.aantal) || 1, velden: {...gegevens, aantal: gegevens.aantal}}, 'toevoegen', $('#plaatNotice'));
+        return;
+      }
       meld(fout.message, true);
     }
   }

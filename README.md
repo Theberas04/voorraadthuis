@@ -82,11 +82,12 @@ Open de app via `https://<LXC-IP>/`, accepteer eenmalig de waarschuwing van het 
 
 #### Offline scannen
 
-Met de app op je startscherm kun je blijven scannen als de server even niet bereikbaar is — geen wifi, of je bent ergens anders. Wat je dan scant gaat naar de **scanwachtrij** in de app zelf:
+Met de app op je startscherm kun je blijven scannen als de server even niet bereikbaar is — geen wifi, of je bent ergens anders. Dat geldt voor **alle drie de scans**: voorraad (barcodes), **platen** (lp's) en **puzzels**. Wat je scant gaat naar de **scanwachtrij** in de app zelf, en die wachtrij staat **bovenaan elke tab** — je hoeft niet naar de voorraadtab om te zien wat er wacht of om het te versturen.
 
-- De barcode wordt niet opgezocht: dat kan zonder verbinding niet. De scan komt in de wachtrij met wat je zelf invulde; laat je de naam leeg, dan zoekt de app hem op zodra er weer verbinding is.
-- In de voorraadtab zie je wat er wacht — *Nog 3 scans wachten op internet (6 stuks)* — met per regel de barcode en wat je invulde, en een ✕ om er één weg te gooien.
-- Vul je de naam of de hoeveelheid alsnog in en druk je op **Voeg toe aan voorraad**, dan hoort dat bij dezelfde scan: die regel wordt bijgewerkt in plaats van dubbel geteld. Scan je hetzelfde product nog eens, dan telt het aantal wél op.
+- De barcode wordt niet opgezocht: dat kan zonder verbinding niet. Elke scan komt in de wachtrij te staan met het label van zijn tab (*Product*, *Plaat* of *Puzzel*) en met wat je zelf invulde; laat je de gegevens leeg, dan zoekt de app ze op zodra er weer verbinding is (`/api/barcode/<code>`, `/api/platen/zoek` en `/api/puzzels/zoek`).
+- Je ziet overal wat er wacht — *Nog 3 scans wachten op internet* — met per regel het soort, de barcode en wat je invulde, en een ✕ om er één weg te gooien.
+- Vul je de gegevens alsnog in en druk je op toevoegen, dan hoort dat bij dezelfde scan: die regel wordt bijgewerkt in plaats van dubbel geteld. Scan je hetzelfde nog eens, dan telt het aantal wél op. Dezelfde barcode in twee tabbladen (een plaat én een product) blijven twee regels.
+- **Wijzigen** van een bestaande puzzel of plaat kan niet offline; dat zegt de app er eerlijk bij in plaats van het stil te laten mislukken.
 - Zodra er weer verbinding is gaat de wachtrij er automatisch uit: de app probeert het bij het opnieuw verbinden en vraagt de browser om het ook te doen als de app dichtstaat (achtergrondsynchronisatie). Daarna ververst de voorraad zichzelf en lees je wat er is toegevoegd: *2 scans uit de wachtrij toegevoegd aan je voorraad.*
 - Zonder verbinding zie je de **laatst bekende** voorraad en boodschappenlijst, met de eerlijke melding dat je offline bent en dat het om die laatst bekende stand gaat.
 
@@ -94,7 +95,7 @@ Op een iPhone of iPad bestaat achtergrondsynchronisatie niet; daar gaat de wacht
 
 | Op de computer | Op de telefoon |
 | --- | --- |
-| ![De offline-melding, de melding bij het toevoegen en de scanwachtrij](docs/img/offline-scannen.jpg) | ![De scanwachtrij op de telefoon](docs/img/offline-scannen-mobiel.jpg) |
+| ![De scanwachtrij met een product, een plaat en een puzzel](docs/img/offline-scannen.jpg) | ![De scanwachtrij op de telefoon](docs/img/offline-scannen-mobiel.jpg) |
 
 <details>
 <summary>Schermafbeeldingen op desktop</summary>
@@ -538,7 +539,7 @@ npm start    # http://localhost:3000
 | `wardrobe.js` | Het garderobe-onderdeel (Kledingkast): kledingkasten, kleding, was, setjes, draaghistorie en de adviesregels. |
 | `platen.js` | De platenverzameling: lp's met barcodeherkenning via MusicBrainz, hoezen uit het Cover Art Archive en de verzameling per locatie. |
 | `public/index.html` | De hele webpagina: opmaak, mobiele indeling en app-logica van alle tabs. |
-| `public/scanwachtrij.js` | De scanwachtrij: wat je zonder verbinding scant, met dezelfde lijst in de pagina en in de service worker (achtergrondsynchronisatie). |
+| `public/scanwachtrij.js` | De scanwachtrij: wat je zonder verbinding scant, met per soort (voorraad, platen, puzzels) waar het naartoe gaat en hoe je het opzoekt. Dezelfde lijst en dezelfde regels werken in de pagina én in de service worker (achtergrondsynchronisatie). |
 | `public/manifest.webmanifest`, `public/sw.js`, `public/favicon.svg`, `public/icon-*.png` | Pictogrammen en webapp-manifest voor installatie op de telefoon. |
 | `recipes-international.js` | 110 eigen Nederlandstalige thuisvarianten. |
 | `recipes-open.js` | Normalisatie én Nederlandse vertaling van de 9.692 geïmporteerde recepten, met bron en licentie. |

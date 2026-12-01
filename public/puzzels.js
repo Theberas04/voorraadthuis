@@ -139,6 +139,11 @@
         ? `Gevonden: ${voorstel.titel}${voorstel.merk ? ` (${voorstel.merk})` : ''}. Controleer het aantal stukken en vul aan wat je wilt.`
         : (uitkomst.reden || 'Deze barcode is nog niet bekend; vul zelf in wat er op de doos staat. Het wordt per barcode onthouden.'));
     } catch (fout) {
+      if (window.WachtrijScan && window.WachtrijScan.isNetwerkfout(fout) && code) {
+        await window.WachtrijScan.zetInWachtrij({soort: 'puzzel', code, naam: '', aantal: 1, velden: gegevensUitFormulier()}, 'scan');
+        meld('Je bent offline: de puzzel staat in de wachtrij en gaat eruit zodra je weer internet hebt.');
+        return;
+      }
       meld(fout.message, true);
     }
   }
@@ -301,6 +306,16 @@
         leegFormulier();
         await laad();
       } catch (fout) {
+        if (!staat.bewerken && window.WachtrijScan && window.WachtrijScan.isNetwerkfout(fout)) {
+          const gegevens = gegevensUitFormulier();
+          await window.WachtrijScan.zetInWachtrij({soort: 'puzzel', code: gegevens.code, naam: gegevens.titel, aantal: Number(gegevens.aantal) || 1, velden: gegevens}, 'toevoegen');
+          leegFormulier();
+          return;
+        }
+        if (staat.bewerken && window.WachtrijScan && window.WachtrijScan.isNetwerkfout(fout)) {
+          meld('Wijzigen kan alleen met verbinding; probeer het zo nog eens.', true);
+          return;
+        }
         meld(fout.message, true);
       }
     });

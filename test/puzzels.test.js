@@ -192,19 +192,19 @@ test('een onbruikbare barcode of invoer geeft een nette melding', async () => {
 
 test('de puzzelpagina staat in de app, met de bronvermelding erbij', async () => {
   const html = await (await call('/')).text();
-  assert.ok(html.includes('<script src="puzzels.js?v=2">'), 'de puzzelpagina hoort geladen te worden');
+  assert.ok(html.includes('<script src="puzzels.js?v=3">'), 'de puzzelpagina hoort geladen te worden');
   assert.ok(/<button data-page="puzzels">Puzzels<\/button>/.test(html), 'en een eigen tab te hebben');
   assert.ok(html.includes('id="page-puzzels"'), 'met een eigen pagina');
   for (const id of ['puzzelCode', 'puzzelScan', 'puzzelTitel', 'puzzelStukken', 'puzzelStukkenKnoppen', 'puzzelStatus', 'puzzelUitgeleendVak', 'puzzelLocatie', 'puzzelGrid', 'puzzelBron', 'puzzelWisFilters']) {
     assert.ok(html.includes(`id="${id}"`), `het veld ${id} hoort er te zijn`);
   }
   assert.ok(html.includes("name==='puzzels'&&window.PuzzelsPagina"), 'de pagina hoort te laden als je de tab opent');
-  const script = await (await call('/puzzels.js?v=2')).text();
+  const script = await (await call('/puzzels.js?v=3')).text();
   assert.ok(script.includes('BarcodeScan'), 'de scanner wordt hergebruikt');
   assert.ok(script.includes('Open Products Facts'), 'de bron staat in de pagina zelf');
   assert.ok(script.includes('/api/puzzels/zoek?code='), 'en de pagina vraagt de barcode op');
   const sw = await (await call('/sw.js')).text();
-  assert.ok(sw.includes("'/puzzels.js?v=2'"), 'de service worker kent het bestand');
+  assert.ok(sw.includes("'/puzzels.js?v=3'"), 'de service worker kent het bestand');
 });
 
 test('de bronvermelding voor de puzzelgegevens staat in de README', async () => {
@@ -255,7 +255,7 @@ test('de knoppen voor de printbare lijst zitten op de puzzelpagina en nemen de f
   assert.ok(html.includes('id="puzzelLijst"'), 'de knop hoort er te zijn');
   assert.ok(html.includes('id="puzzelLijstCsv"'), 'en de CSV-knop');
   assert.ok(html.includes('href="/api/puzzels/lijst"'), 'met de route erin');
-  const script = await (await call('/puzzels.js?v=2')).text();
+  const script = await (await call('/puzzels.js?v=3')).text();
   assert.ok(script.includes('werkLijstKoppen'), 'de koppen lopen mee met de filters');
   assert.ok(script.includes('/api/puzzels/lijst.csv'), 'beide routes worden gezet');
 });

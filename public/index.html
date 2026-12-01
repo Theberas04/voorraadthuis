@@ -194,7 +194,8 @@
 #puzzelLijst,#puzzelLijstCsv{white-space:nowrap;flex:none;align-self:center}
 #platenAfdruk,#platenAfdrukCsv,#puzzelLijst,#puzzelLijstCsv{white-space:nowrap;flex:none;align-self:center}
 #beheerTabs[hidden],#page-profielen[hidden],#scanWachtrij[hidden],#offlineHint[hidden]{display:none!important}
-#scanWachtrij{margin-top:14px;border-top:1px solid #e7ece4;padding-top:12px}
+#scanWachtrij{margin:0 0 18px}
+#scanWachtrij .panelhead{margin-bottom:10px}
 #scanWachtrijProbeer{white-space:nowrap;flex:none}
 #scanWachtrij .panelhead h3{font-size:15px;margin:0}
 /* De profielenlijst in het beheer: het telefoonnummer op één regel en de knoppen op hun eigen breedte. */
@@ -265,7 +266,8 @@
 </style></head><body>
 <header class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#b9d2a3"/><path d="M32 12 11 30.5h6.5V51h29V30.5H53Z" fill="#173c32"/><path d="M32 21 21 30.8V46h22V30.8Z" fill="#f5f5f0"/><path d="M29 46V36h6v10Z" fill="#1f6848"/><circle cx="32" cy="29" r="3.2" fill="#1f6848"/></svg><span>VoorraadThuis</span><span class="brandsub">· thuisinventaris</span></div><h1>Goed eten begint met overzicht.</h1><p class="sub">Voorraad, recepten, weekplanning en boodschappen op één plek.</p><nav class="nav" aria-label="Hoofdnavigatie"><button class="active" data-page="stock">Voorraad</button><button data-page="recipes">Recepten</button><button data-page="kast">Kleding</button><button data-page="platen" id="navPlaten">Platen</button><button data-page="puzzels">Puzzels</button><button data-page="uitgaven">Uitgaven</button><button data-page="calendar">Kalender</button><button class="shopnav" data-page="shopping"><span class="navfull">Boodschappen</span><span class="navshort">Lijst</span> <span class="badgeCount" id="navCount">0</span></button><button data-page="beheer">⚙ Beheer</button></nav></header>
 <main class="wrap">
-<section class="view" id="page-stock"><p class="notice fout" id="offlineHint" hidden></p><div class="stats"><div class="stat">Producten in huis<strong id="countHave">0</strong><span class="muted" id="countStuks"></span></div><div class="stat">Niet meer in huis<strong id="countNeed">0</strong></div><div class="stat">Recepten in het boek<strong id="countRecipes">—</strong></div></div><div class="layout"><section class="panel"><h2>Product toevoegen</h2><form id="addForm"><label class="field" for="name">Productnaam</label><input id="name" placeholder="Bijv. havermelk" required maxlength="120"><label class="field" for="barcode">Barcode <span class="muted">(optioneel)</span></label><div class="scan"><input id="barcode" inputmode="numeric" placeholder="Scan of typ barcode"><button class="btn" type="button" id="scanBtn">▦ Scan</button></div><video id="camera" class="camera" hidden playsinline></video><p class="scanresult" id="barcodeResult" hidden></p><div class="two"><div><label class="field" for="quantity">Hoeveelheid per stuk</label><input id="quantity" type="number" min="0.01" step="any" value="1" onfocus="this.select()"></div><div><label class="field" for="unit">Eenheid</label><input id="unit" value="stuks" maxlength="24"></div></div><label class="field" for="aantal">Aantal in huis <span class="muted">(stuks)</span></label><input id="aantal" type="number" min="1" max="9999" step="1" value="1" onfocus="this.select()"><p class="hint">Hoeveelheid is wat er in één stuk zit (bijv. 1500 ml of 4 stuks); aantal is hoeveel stuks je er in huis hebt (bijv. 3 pakken).</p><button class="btn primary wide">+ Voeg toe aan voorraad</button></form><p class="notice" id="stockNotice"></p><div id="scanWachtrij" hidden><div class="panelhead"><div><h3>Offline gescand</h3><div class="hint" id="scanWachtrijHint"></div></div><button class="btn ghost" type="button" id="scanWachtrijProbeer">Nu versturen</button></div><div id="scanWachtrijList" class="list"></div></div><p class="hint">Scan of typ een barcode: de app zoekt het product op in de open productendatabanken (Open Food Facts voor voeding, daarnaast huishoud-, verzorgings- en dierenvoedingsproducten; open data, ODbL 1.0) en vult de naam vast in. Alles wordt lokaal bewaard en wat je zelf invult blijft leidend — ook als de databank het product niet kent.</p></section><section class="panel"><div class="panelhead"><h2>Mijn voorraad</h2><span class="pill">Bijgewerkt</span></div><div class="tabs"><button class="tab active" data-stock="have">In huis <span id="haveTab">0</span></button><button class="tab" data-stock="need">Niet meer in huis <span id="needTab">0</span></button></div><div id="stockList" class="list"></div></section></div></section>
+<p class="notice fout" id="offlineHint" hidden></p><section class="panel" id="scanWachtrij" hidden><div class="panelhead"><div><h2 style="font-size:16px">Offline gescand</h2><div class="hint" id="scanWachtrijHint"></div></div><button class="btn ghost" type="button" id="scanWachtrijProbeer">Nu versturen</button></div><p class="notice" id="wachtrijNotice"></p><div id="scanWachtrijList" class="list"></div></section>
+<section class="view" id="page-stock"><div class="stats"><div class="stat">Producten in huis<strong id="countHave">0</strong><span class="muted" id="countStuks"></span></div><div class="stat">Niet meer in huis<strong id="countNeed">0</strong></div><div class="stat">Recepten in het boek<strong id="countRecipes">—</strong></div></div><div class="layout"><section class="panel"><h2>Product toevoegen</h2><form id="addForm"><label class="field" for="name">Productnaam</label><input id="name" placeholder="Bijv. havermelk" required maxlength="120"><label class="field" for="barcode">Barcode <span class="muted">(optioneel)</span></label><div class="scan"><input id="barcode" inputmode="numeric" placeholder="Scan of typ barcode"><button class="btn" type="button" id="scanBtn">▦ Scan</button></div><video id="camera" class="camera" hidden playsinline></video><p class="scanresult" id="barcodeResult" hidden></p><div class="two"><div><label class="field" for="quantity">Hoeveelheid per stuk</label><input id="quantity" type="number" min="0.01" step="any" value="1" onfocus="this.select()"></div><div><label class="field" for="unit">Eenheid</label><input id="unit" value="stuks" maxlength="24"></div></div><label class="field" for="aantal">Aantal in huis <span class="muted">(stuks)</span></label><input id="aantal" type="number" min="1" max="9999" step="1" value="1" onfocus="this.select()"><p class="hint">Hoeveelheid is wat er in één stuk zit (bijv. 1500 ml of 4 stuks); aantal is hoeveel stuks je er in huis hebt (bijv. 3 pakken).</p><button class="btn primary wide">+ Voeg toe aan voorraad</button></form><p class="notice" id="stockNotice"></p><p class="hint">Scan of typ een barcode: de app zoekt het product op in de open productendatabanken (Open Food Facts voor voeding, daarnaast huishoud-, verzorgings- en dierenvoedingsproducten; open data, ODbL 1.0) en vult de naam vast in. Alles wordt lokaal bewaard en wat je zelf invult blijft leidend — ook als de databank het product niet kent.</p></section><section class="panel"><div class="panelhead"><h2>Mijn voorraad</h2><span class="pill">Bijgewerkt</span></div><div class="tabs"><button class="tab active" data-stock="have">In huis <span id="haveTab">0</span></button><button class="tab" data-stock="need">Niet meer in huis <span id="needTab">0</span></button></div><div id="stockList" class="list"></div></section></div></section>
 <section class="view" id="page-recipes" hidden><div class="panelhead"><div><h2>Receptenboek</h2><div class="hint">9.807 recepten: 115 Nederlandse thuisvarianten, aangevuld met 9.692 recepten uit zestien open bronnen — het Wikibooks-kookboek in het Engels (3.393), Spaans (664), Duits (407) en Nederlands (450), de Franse (986), Italiaanse (583), Catalaanse (673), Portugese (237), Japanse (276), Poolse (863), Zweedse (313), Noorse (79) en Finse (11) kookboeken en 500 recepten uit UniTools World Recipes. Alles wat niet Nederlands is, is naar het Nederlands vertaald; alles met bronvermelding (CC BY-SA 4.0).</div></div><span class="pill" id="recipeTotal">— recepten</span><button class="btn primary" type="button" id="eigenReceptToevoegen">+ Eigen recept</button></div><div class="recipeFilters"><label><span class="field">Land</span><select id="recipeCountry"><option value="">Alle landen</option></select></label><label><span class="field">Zoeken</span><input id="recipeSearch" type="search" placeholder="Zoek op gerecht of ingrediënt"></label><label id="dieetLabel"><span class="field">Dieet</span><select id="recipeDieet"><option value="">Alle recepten</option></select></label></div><div class="recipeFilters"><div><span class="field">Soort lijst</span><div class="segmented" id="receptModus" role="group" aria-label="Soort receptenlijst"><button class="btn active" type="button" id="modusAlle" data-modus="alle">Alle recepten</button><button class="btn" type="button" id="modusKookpot" data-modus="kookpot">Wat kan ik koken?</button></div></div><label id="kookpotMargeLabel" hidden><span class="field">Mag nog ontbreken</span><select id="kookpotMarge"><option value="0">niets — alles in huis</option><option value="1">1 ingrediënt</option><option value="2" selected>2 ingrediënten</option><option value="3">3 ingrediënten</option></select></label></div>
 <p class="hint" id="kookpotUitleg" hidden></p>
 <div id="recipeGrid"></div><p class="notice" id="recipeNotice"></p></section>
@@ -830,13 +832,14 @@ const planZoek=$('#planRecipeZoek');if(planZoek){let planTimer;planZoek.addEvent
 // --- Offline scannen: de wachtrij ---------------------------------------
 // Zonder internet kan de app een barcode niet opzoeken en niets bewaren. Wat je dan scant
 // gaat naar de wachtrij (scanwachtrij.js; dezelfde lijst gebruikt de service worker om het
-// alsnog te versturen) en gaat eruit zodra er weer verbinding is.
+// alsnog te versturen) en gaat eruit zodra er weer verbinding is. Dit geldt voor alle drie de
+// scans: voorraad, platen en puzzels.
 const ScanQ=window.ScanWachtrij;
 function isNetwerkfout(fout){return (typeof navigator!=='undefined'&&!navigator.onLine)||fout instanceof TypeError||/failed to fetch|networkerror|load failed|net::/i.test(String(fout&&fout.message))}
-// Het formulier levert de invoer voor de wachtrij (Nederlandse namen) en voor de server
-// (name/barcode/quantity/unit) - zo staan ze nooit door elkaar.
-function scanGegevens(){return{naam:$('#name').value,code:$('#barcode').value,hoeveelheid:$('#quantity').value,eenheid:$('#unit').value,aantal:$('#aantal').value}}
-function productVan(gegevens){return{name:gegevens.naam,barcode:gegevens.code,quantity:gegevens.hoeveelheid,unit:gegevens.eenheid,aantal:gegevens.aantal}}
+// De invoer van het voorraadformulier: één keer omgezet naar de wachtrij (Nederlandse namen)
+// en naar de server (name/barcode/quantity/unit), zodat ze nooit door elkaar lopen.
+function scanGegevens(){return{soort:'product',naam:$('#name').value,code:$('#barcode').value,aantal:$('#aantal').value,velden:{name:$('#name').value.trim(),barcode:$('#barcode').value.replace(/\D/g,''),quantity:$('#quantity').value,unit:$('#unit').value.trim()||'stuks',aantal:$('#aantal').value}}}
+function productVan(gegevens){return{name:gegevens.naam,barcode:gegevens.code,quantity:gegevens.velden.quantity,unit:gegevens.velden.unit,aantal:gegevens.aantal}}
 function leegScanformulier(){$('#addForm').reset();$('#quantity').value=1;$('#unit').value='stuks';$('#aantal').value=1;barcodeLaatst='';$('#barcodeResult').hidden=true;$('#barcodeResult').innerHTML=''}
 // Na een offline scan blijft de barcode staan: zo kun je er alsnog een naam en een
 // hoeveelheid bij invullen en op toevoegen drukken - dat vult dan de wachtrijregel aan.
@@ -844,53 +847,58 @@ function leegNaScan(){$('#name').value='';$('#quantity').value=1;$('#unit').valu
 function toonNetwerkstand(){
   const vak=$('#offlineHint');if(!vak)return;
   vak.hidden=navigator.onLine;
-  vak.innerHTML='<strong>Je bent offline.</strong> Je ziet de voorraad van het laatst bekende moment en scannen kan gewoon: wat je scant gaat naar de wachtrij en wordt verstuurd zodra je weer internet hebt.';
+  vak.innerHTML='<strong>Je bent offline.</strong> Je ziet de gegevens van het laatst bekende moment en scannen kan gewoon - in elke tab: wat je scant gaat naar de wachtrij en wordt verstuurd zodra je weer internet hebt.';
 }
 async function werkWachtrijBij(){
   if(!ScanQ)return;
   const regels=await ScanQ.alle(),som=ScanQ.samenvatting(regels),vak=$('#scanWachtrij');
   if(!vak)return;
   vak.hidden=!regels.length;
-  $('#scanWachtrijHint').textContent=ScanQ.wachtrijTekst(som.aantal)+(som.stuks?` (${som.stuks} stuks)`:'')+(som.zonderNaam?` — bij ${som.zonderNaam} zoekt de app de naam zelf op bij het versturen.`:'');
-  $('#scanWachtrijList').innerHTML=regels.map(r=>`<article class="row"><div class="icon">🕓</div><div class="info"><strong>${r.naam?esc(r.naam):'<span class="muted">naam nog onbekend</span>'}</strong><div class="muted">${esc(r.code)} · ${esc(String(r.aantal))} × ${r.hoeveelheid&&r.hoeveelheid!==1?esc(String(r.hoeveelheid))+' ':''}${esc(r.eenheid)}</div></div><div class="actions"><button class="btn danger" type="button" data-scanweg="${esc(r.sleutel)}" aria-label="Uit de wachtrij halen">×</button></div></article>`).join('');
+  $('#scanWachtrijHint').textContent=ScanQ.wachtrijTekst(som.aantal)+(som.zonderNaam?` — bij ${som.zonderNaam} zoekt de app de gegevens zelf op bij het versturen.`:'');
+  $('#scanWachtrijList').innerHTML=regels.map(r=>`<article class="row"><div class="icon">${r.soort==='plaat'?'💿':r.soort==='puzzel'?'🧩':'🕓'}</div><div class="info"><strong>${r.naam?esc(r.naam):`<span class="muted">${esc(ScanQ.labelVan(r.soort))}: gegevens nog onbekend</span>`}</strong><div class="muted">${esc(ScanQ.labelVan(r.soort))} · ${esc(r.code)}${r.aantal>1?` · ${esc(String(r.aantal))}×`:''}</div></div><div class="actions"><button class="btn danger" type="button" data-scanweg="${esc(r.sleutel)}" aria-label="Uit de wachtrij halen">×</button></div></article>`).join('');
 }
 function vraagAchtergrondSync(){
   // Achtergrondsynchronisatie laat de browser het later alsnog proberen, ook als de app dicht staat.
   if(!navigator.serviceWorker||!navigator.serviceWorker.ready)return;
   navigator.serviceWorker.ready.then(r=>r.sync&&r.sync.register&&r.sync.register('scanwachtrij')).catch(()=>{});
 }
-async function zetInWachtrij(gegevens,hoe){
+async function zetInWachtrij(gegevens,hoe,meldVak,rustig){
+  if(!ScanQ)return null;
   const regel=await ScanQ.voegToe({...gegevens,onbevestigd:hoe==='scan'});
-  leegNaScan();
-  const vak=$('#stockNotice');
-  if(!regel){vak.className='notice fout';vak.textContent='Deze barcode klopt niet: gebruik 8 tot 14 cijfers.';return}
-  vak.className='notice';
-  vak.textContent=`Je bent offline: ${hoe==='scan'?'de scan staat':'het product staat'} in de wachtrij en gaat er automatisch uit zodra je weer internet hebt.`;
+  if(gegevens.soort==='product')leegNaScan();
+  const vak=meldVak||$('#stockNotice');
+  if(!regel){if(vak){vak.className='notice fout';vak.textContent='Deze barcode klopt niet: gebruik 8 tot 14 cijfers.'}return null}
+  if(vak&&!rustig){
+    vak.className='notice';
+    vak.textContent=`Je bent offline: ${hoe==='scan'?'de scan staat':'het item staat'} in de wachtrij en gaat er automatisch uit zodra je weer internet hebt.`;
+  }
   vraagAchtergrondSync();
   await werkWachtrijBij();
+  return regel;
 }
-async function zoekNaamOnline(code){try{const data=await api('/api/barcode/'+code);return data&&data.found&&data.name?String(data.name):''}catch{return ''}}
 async function probeerWachtrij(stil){
   if(!ScanQ)return;
   const regels=await ScanQ.alle();
   if(!regels.length)return;
-  const vak=$('#stockNotice');
-  if(!navigator.onLine){if(!stil){vak.className='notice';vak.textContent='Er is nog geen verbinding: de wachtrij gaat eruit zodra je weer internet hebt.'}return}
-  let gelukt=0,mislukt=0;
-  for(const regel of regels){
-    try{
-      const naam=regel.naam||await zoekNaamOnline(regel.code);
-      await api('/api/products',payload('POST',{name:naam,barcode:regel.code,quantity:regel.hoeveelheid,unit:regel.eenheid,aantal:regel.aantal}));
-      await ScanQ.verwijder(regel.sleutel);gelukt+=1;
-    }catch{mislukt+=1}
-  }
+  const vak=$('#wachtrijNotice');
+  if(!navigator.onLine){if(vak&&!stil){vak.className='notice';vak.textContent='Er is nog geen verbinding: de wachtrij gaat eruit zodra je weer internet hebt.'}return}
+  if(vak&&!stil)vak.textContent='Bezig met versturen…';
+  const uitkomst=await ScanQ.verstuurAlles();
   await werkWachtrijBij();
   await refresh();
-  vak.className=mislukt?'notice fout':'notice';
-  if(gelukt)vak.textContent=`${gelukt} ${gelukt===1?'scan':'scans'} uit de wachtrij toegevoegd aan je voorraad.`+(mislukt?` ${mislukt} ${mislukt===1?'blijft':'blijven'} staan - vul daar de naam in en probeer het opnieuw.`:'');
-  else if(mislukt)vak.textContent=`Er ${mislukt===1?'is 1 scan':'zijn '+mislukt+' scans'} blijven staan - vul de naam in en probeer het opnieuw.`;
-  else vak.textContent='De wachtrij is leeg.';
+  // De tabbladen die zelf hun eigen lijst ophalen (platen, puzzels) verversen mee.
+  if(window.Platen&&window.Platen.open&&state.page==='platen')await window.Platen.open();
+  if(window.PuzzelsPagina&&state.page==='puzzels')await window.PuzzelsPagina.toon();
+  if(vak){
+    vak.className=uitkomst.mislukt?'notice fout':'notice';
+    const goed=ScanQ.samenvattingZin(uitkomst);
+    if(goed)vak.textContent=goed+(uitkomst.mislukt?` ${uitkomst.mislukt} ${uitkomst.mislukt===1?'blijft':'blijven'} staan; probeer het daar opnieuw.`:'');
+    else if(uitkomst.mislukt)vak.textContent=`Er ${uitkomst.mislukt===1?'is 1 scan':'zijn '+uitkomst.mislukt+' scans'} blijven staan; probeer het opnieuw.`;
+    else vak.textContent='De wachtrij is leeg.';
+  }
 }
+// De andere tabbladen (platen, puzzels) gebruiken dezelfde wachtrij via deze drie functies.
+window.WachtrijScan={isNetwerkfout,zetInWachtrij,werkWachtrijBij,ScanQ};
 $('#scanWachtrijList').addEventListener('click',async e=>{const knop=e.target.closest('[data-scanweg]');if(!knop)return;await ScanQ.verwijder(knop.dataset.scanweg);await werkWachtrijBij()});
 $('#scanWachtrijProbeer').onclick=()=>probeerWachtrij();
 window.addEventListener('online',()=>{toonNetwerkstand();werkWachtrijBij();probeerWachtrij(true)});
@@ -1726,4 +1734,4 @@ async function openKast() {
 
 window.Kledingkast = { open: openKast, adviesVerversen: loadAdvice };
 })();
-</script><script src="platen.js?v=6"></script><script src="qr.js?v=1"></script><script src="puzzels.js?v=2"></script><script src="beheer.js?v=2"></script><script src="uitgaven.js?v=1"></script></body></html>
+</script><script src="platen.js?v=7"></script><script src="qr.js?v=1"></script><script src="puzzels.js?v=3"></script><script src="beheer.js?v=2"></script><script src="uitgaven.js?v=1"></script></body></html>
