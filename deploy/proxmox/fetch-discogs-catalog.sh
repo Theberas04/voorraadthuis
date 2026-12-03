@@ -2,8 +2,8 @@
 # Download and safely install the immutable, read-only Discogs vinyl catalogue.
 set -euo pipefail
 
-CATALOG_URL="${DISCOGS_CATALOG_URL:-https://github.com/Theberas04/voorraadthuis/releases/download/discogs-2026-11-01/discogs-vinyl-20261101.sqlite.gz}"
-CATALOG_SHA256="${DISCOGS_CATALOG_SHA256:-1233cf6cb01ece401b02908eba08a6f4af36376a74f62d3bb9baece105dd1533}"
+CATALOG_URL="${DISCOGS_CATALOG_URL:-https://github.com/Theberas04/voorraadthuis/releases/download/discogs-2026-12-01/discogs-vinyl-20261201.sqlite.gz}"
+CATALOG_SHA256="${DISCOGS_CATALOG_SHA256:-c5a2c25511d9649a6fae7722c9c8f1dcaaadc5eba7dea76e6df3c58056e10d4f}"
 CATALOG_DEST="${DISCOGS_CATALOG_DEST:-/var/lib/voorraadthuis/discogs-vinyl.sqlite}"
 
 fetch_catalog() {
