@@ -173,6 +173,21 @@ const server=http.createServer(async(req,res)=>{let url;try{url=new URL((req.url
  const barcodeMatch=url.pathname.match(/^\/api\/barcode\/([0-9A-Za-z]{4,20})$/);if(barcodeMatch&&req.method==='GET'){const uitkomst=await barcodes.lookup(barcodeMatch[1],{force:url.searchParams.get('force')==='1'});return json(res,200,uitkomst);}
  if(url.pathname==='/api/barcode'&&req.method==='GET'){const code=url.searchParams.get('code')||'';return json(res,200,await barcodes.lookup(code,{force:url.searchParams.get('force')==='1'}));}
  if(url.pathname==='/api/shopping'&&req.method==='GET')return json(res,200,shopping());
+ if(url.pathname==='/api/shopping/ha'&&req.method==='GET'){
+  // Home Assistant: de boodschappenlijst als een REST-sensor-vriendelijk antwoord.
+  // Velden:
+  //   count  — aantal regels op de lijst (HA state; max. 255 tekens)
+  //   items  — de volledige lijst als array (json_attributes → Jinja2 in een markdown-card)
+  //   text   — de lijst als markdown-tekst (kopieerbaar als sensor-attribuut)
+  //   empty  — true als de lijst leeg is (handig als trigger voor een HA-automatisering)
+  //   updated — tijdstip van dit antwoord (ISO 8601 UTC)
+  // De endpoint heeft geen eigen auth: gebruik je LAN-IP of de HTTPS-poort van de app.
+  const lijst=shopping();
+  const hoeveelheid=(n,u)=>{const g=Number(n);return(Number.isFinite(g)&&g===Math.floor(g)?String(g):String(g).replace('.',','))+' '+u};
+  const items=lijst.map(r=>({id:r.id,naam:r.name,hoeveelheid:hoeveelheid(r.quantity,r.unit)}));
+  const regels=items.map(r=>`- ${r.hoeveelheid} ${r.naam}`).join('\n');
+  return json(res,200,{count:lijst.length,items,text:regels||'',empty:lijst.length===0,updated:new Date().toISOString()});
+ }
  if(url.pathname==='/api/recipes/landen'&&req.method==='GET'){const telling=new Map();for(const r of RECIPES)telling.set(r.cuisine,(telling.get(r.cuisine)||0)+1);return json(res,200,[...telling].map(([cuisine,aantal])=>({cuisine,aantal})).sort((a,b)=>a.cuisine.localeCompare(b.cuisine,'nl')));}
  // Welke onderdelen van de app zichtbaar zijn. De platenfunctie zelf is zichtbaar;
  // de waarde en de inventaris (totaalwaarde, printbare lijst en CSV) staan standaard

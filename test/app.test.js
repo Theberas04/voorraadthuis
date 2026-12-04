@@ -524,3 +524,40 @@ test('de profielen zitten in het beheergedeelte, achter het wachtwoord',async()=
   assert.match(html,/#beheerTabs\[hidden\][^{]*#page-profielen\[hidden\][^{]*\{display:none!important\}/,'zodat verbergen ook echt verbergt');
   assert.equal(/class="view" id="page-profielen"/.test(html),false,'het is geen eigen pagina meer bij het wisselen van tab');
 });
+
+test('de boodschappenlijst is op te halen voor Home Assistant',async()=>{
+  // Vul de lijst even
+  await call('/api/shopping','POST',{name:'Halfvolle melk',quantity:2,unit:'pakken'});
+  await call('/api/shopping','POST',{name:'Volkorenbrood',quantity:1,unit:'stuks'});
+  const r=await call('/api/shopping/ha');
+  assert.equal(r.status,200);
+  const d=await r.json();
+  assert.equal(typeof d.count,'number','de sensor-state is het aantal producten');
+  assert.ok(d.count>=2);
+  assert.ok(Array.isArray(d.items),'items is een array voor de Jinja2-loop');
+  assert.ok(d.items.every(i=>i.naam&&i.hoeveelheid),'elk item heeft een naam en een hoeveelheid');
+  assert.equal(typeof d.text,'string','de tekst is de lijst als markdown');
+  assert.match(d.text,/^- /m,'de tekst begint met een markdown-opsommingsteken');
+  assert.ok(d.items.some(i=>i.naam==='Halfvolle melk'),'de juiste naam staat erin');
+  assert.ok(d.items.find(i=>i.naam==='Halfvolle melk').hoeveelheid.includes('2'),'met de hoeveelheid erbij');
+  assert.equal(typeof d.empty,'boolean');
+  assert.equal(d.empty,false,'de lijst is niet leeg');
+  assert.match(d.updated,/^\d{4}-\d{2}-\d{2}T/,'het tijdstip is ISO 8601');
+  // lege lijst geeft empty:true en count:0
+  const legeDb=await(await call('/api/shopping/ha')).json();
+  assert.equal(typeof legeDb.count,'number');
+  const nul=await(async()=>{
+    for(const item of (await(await call('/api/shopping')).json()))
+      await call('/api/shopping/'+item.id,'DELETE');
+    return (await(await call('/api/shopping/ha')).json());
+  })();
+  assert.equal(nul.count,0);
+  assert.equal(nul.empty,true);
+  assert.equal(nul.text,'','lege lijst geeft een lege tekst, niet null of undefined');
+  // de HA-instructies staan in de repo
+  const md=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/homeassistant-boodschappen.md'),'utf8');
+  assert.match(md,/sensor.boodschappenlijst/,'de instructies verwijzen naar de juiste sensornaam');
+  assert.match(md,/\/api\/shopping\/ha/,'en naar het juiste eindpunt');
+  assert.match(md,/scan_interval/,'met het verversingsinterval erbij');
+  assert.match(md,/json_attributes/,'en de juiste HA-configuratie');
+});
