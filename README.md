@@ -346,6 +346,19 @@ De verwachting wordt in je eigen database bewaard (drie uur geldig), dus het adv
 | --- |
 | ![Kledingadvies met de verwachting van vandaag en de regen- en windtips](docs/img/weer-in-het-kledingadvies.jpg) |
 
+#### Het advies aan de pop
+
+Onder het advies staat dezelfde combinatie nog eens **aan een pop getekend**: de pop krijgt de kleur van elk geadviseerd kledingstuk, met de vorm die erbij hoort (een broek of een rok, wel of geen jas, wel of geen jurk).
+
+|| Pop met het advies |
+| --- | --- |
+| ![Het kledingadvies aangetrokken door de pop](docs/img/advies-pop.jpg) | ![Op de telefoon staat de pop boven de lijst](docs/img/advies-pop-mobiel.jpg) |
+
+- **Elk kledingstuk in zijn eigen kleur.** Heeft een stuk een kleurcode, dan draagt de pop precies die kleur; zonder kleurcode valt hij terug op een rustige kleur per laag. Accessoires krijgen de vorm die bij hun naam past: een sjaal, een muts, een riem, een tas, wanten of een bril.
+- **Koud of nat weer kleedt de pop extra aan** (muts, das, wanten) — tenzij je zelf al een sjaal of muts in het advies hebt, dan wint die.
+- **Wat het advies niet noemt, blijft leeg** en wordt er eerlijk bij gezegd (*Niet in het advies: broek of rok, schoenen*).
+- **Geen internet, geen plaatjes van derden**: de pop is een tekening in de app zelf (`public/kledingpop.js`), dus hij werkt offline en er komt geen afbeelding uit een databank aan te pas.
+
 #### Hoe het combineeradvies werkt
 
 Het advies komt uit eigen, uitlegbare regels — geen taalmodel en geen internetverbinding nodig:
@@ -540,6 +553,7 @@ npm start    # http://localhost:3000
 | `platen.js` | De platenverzameling: lp's met barcodeherkenning via MusicBrainz, hoezen uit het Cover Art Archive en de verzameling per locatie. |
 | `public/index.html` | De hele webpagina: opmaak, mobiele indeling en app-logica van alle tabs. |
 | `public/scanwachtrij.js` | De scanwachtrij: wat je zonder verbinding scant, met per soort (voorraad, platen, puzzels) waar het naartoe gaat en hoe je het opzoekt. Dezelfde lijst en dezelfde regels werken in de pagina én in de service worker (achtergrondsynchronisatie). |
+| `public/kledingpop.js` | De pop waarop het kledingadvies te zien is: per laag (bovenkleding, broek of rok, jurk, jas, schoenen, accessoires) de kleur en de vorm van het geadviseerde stuk, als één SVG-tekening zonder plaatjes van buiten. |
 | `public/manifest.webmanifest`, `public/sw.js`, `public/favicon.svg`, `public/icon-*.png` | Pictogrammen en webapp-manifest voor installatie op de telefoon. |
 | `recipes-international.js` | 110 eigen Nederlandstalige thuisvarianten. |
 | `recipes-open.js` | Normalisatie én Nederlandse vertaling van de 9.692 geïmporteerde recepten, met bron en licentie. |

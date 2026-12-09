@@ -29,6 +29,16 @@
 #page-kast .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px;padding:14px;background:#fff;border:1px solid var(--l);border-radius:14px}
 #page-kast .filters .field{margin:0 0 6px}
 #page-kast .kastPanel{margin-bottom:16px;padding:14px;background:#fff;border:1px solid var(--l);border-radius:14px}
+#page-kast .popRij{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}
+#page-kast .popVlak{max-width:320px;margin:0 auto;width:100%}
+#page-kast .popVlak svg.pop{width:100%;height:auto;display:block}
+#page-kast .popLijst .popRegel{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--l)}
+#page-kast .popLijst .popRegel:last-of-type{border-bottom:0}
+#page-kast .popLijst .popLaag{min-width:96px;font-size:11.5px;font-weight:800;color:var(--g);text-transform:uppercase;letter-spacing:.04em}
+#page-kast .popLijst .popKleur{width:14px;height:14px;border-radius:4px;border:1px solid #00000024;flex:0 0 auto;position:relative;top:1px}
+#page-kast .popLijst .popInfo strong{font-size:14.5px}
+#page-kast .popLijst .popLeeg{color:#6f7f78;font-size:13.5px}
+@media(max-width:700px){#page-kast .popRij{grid-template-columns:minmax(0,1fr);gap:14px}}
 #page-kast .kastPanel .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #page-kast .kastPanel .actions .btn{flex:1 1 auto}
 #page-kast .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
@@ -352,6 +362,13 @@
     <p class="notice" id="adviceNotice"></p>
     <div id="adviceBox"></div>
   </div>
+  <div class="panelhead" style="margin-top:22px"><div><h2>Advies op de pop</h2><div class="hint">Hetzelfde setje, aangetrokken door de pop met de eigen kleur van elk kledingstuk. Zo zie je in één blik wat het advies voorstelt.</div></div></div>
+  <div class="panel">
+    <div class="popRij">
+      <div class="popVlak" id="kledingPopVlak"></div>
+      <div class="popLijst" id="kledingPopLijst"></div>
+    </div>
+  </div>
   <div class="panelhead" style="margin-top:22px"><div><h2>Draaghistorie</h2><div class="hint">Klik op een dag om te zien wat je droeg.</div></div></div>
   <div class="panel">
     <div class="panelhead" style="margin-bottom:10px"><button class="btn ghost" id="kastPrevMonth" aria-label="Vorige maand">‹</button><strong id="kastMonthTitle"></strong><button class="btn ghost" id="kastNextMonth" aria-label="Volgende maand">›</button></div>
@@ -537,6 +554,7 @@
 </div>
 
 <script src="/barcode-scan.js?v=1"></script>
+<script src="kledingpop.js?v=1"></script>
 <script src="scanwachtrij.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}let state={have:[],need:[],recipes:[],recipeTotaal:0,recipeQuery:'',recipeLand:'',recipeDetails:new Map(),plans:[],shiftTemplates:[],profiles:[],smsSettings:null,recipeToSchedule:null,stock:'have',page:'stock',selectedDate:localDate(new Date()),recipeLimit:24,month:new Date(),recipeModus:'alle',dieet:'',dieetFilters:null,kookpotMarge:2,kookpotSamenvatting:null,porties:{},kookmodus:null,weekVan:'',weekTot:'',weer:null};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});let d;try{d=await r.json()}catch{d={}}if(!r.ok)throw Error(d.error||'Er ging iets mis.');return d}const payload=(method,data)=>({method,body:JSON.stringify(data)});const nlGetal=waarde=>{const n=Number(waarde);return Number.isFinite(n)?String(n).replace('.',','):String(waarde??'')};
@@ -1405,8 +1423,23 @@ function renderStats() {
   $('#navItems').textContent = items.length;
   $('#navWas').textContent = dirty;
 }
+function renderPop(advice) {
+  const vlak = $('#kledingPopVlak'), lijst = $('#kledingPopLijst');
+  if (!vlak || !lijst || !window.KledingPop) return;
+  const delen = window.KledingPop.delenVanAdvies(advice);
+  const leeg = !delen.jurk && !delen.top && !delen.onder && !delen.jas && !delen.schoenen && !delen.accessoires.length;
+  vlak.innerHTML = leeg ? '' : window.KledingPop.popSVG(delen, { teller: 1 });
+  const regels = window.KledingPop.lijstVanDelen(delen);
+  if (!regels.length) {
+    lijst.innerHTML = '<div class="popLeeg">Vraag eerst een advies op: dan kleedt de pop zich met dezelfde kledingstukken.</div>';
+    return;
+  }
+  lijst.innerHTML = regels.map(r => `<div class="popRegel"><div class="popLaag">${esc(r.laag)}</div><div class="popKleur" style="background:${esc(r.hex)}"></div><div class="popInfo"><strong>${esc(r.naam)}</strong><div class="muted">${esc(r.kleur)}</div></div></div>`).join('')
+    + (delen.ontbreekt.length ? `<p class="hint">Niet in het advies: ${esc(delen.ontbreekt.join(', '))}. Dat deel van de pop blijft leeg.</p>` : '');
+}
 function renderAdvice(advice) {
   state.advice = advice;
+  renderPop(advice);
   if (!advice || !advice.items.length) {
     $('#adviceBox').innerHTML = `<div class="empty">${esc((advice?.reasons || ['Nog geen advies'])[0])}</div>`;
     return;
@@ -1732,6 +1765,6 @@ async function openKast() {
   }
 }
 
-window.Kledingkast = { open: openKast, adviesVerversen: loadAdvice };
+window.Kledingkast = { open: openKast, adviesVerversen: loadAdvice, pop: renderPop };
 })();
 </script><script src="platen.js?v=7"></script><script src="qr.js?v=1"></script><script src="puzzels.js?v=3"></script><script src="beheer.js?v=2"></script><script src="uitgaven.js?v=1"></script></body></html>

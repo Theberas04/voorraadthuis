@@ -158,7 +158,8 @@ test('de beheerpagina zit in de app en de dienst kent de nieuwe bestanden', asyn
   assert.ok(script.includes("'x-voorraadthuis': 'beheer'"), 'elke aanvraag gaat met de eigen kop');
   assert.ok(script.includes('/api/beheer/status'), 'en de pagina leest de status');
   const sw = await (await call('/sw.js')).text();
-  assert.ok(sw.includes("'voorraadthuis-v23'"), 'de cachenaam is opgehoogd');
+  const cache = sw.match(/'voorraadthuis-v(\d+)'/);
+  assert.ok(cache && Number(cache[1]) >= 24, 'de cachenaam is opgehoogd');
   assert.ok(sw.includes("'/beheer.js?v=2'"), 'en de beheerpagina staat in de voorraadlijst');
 });
 

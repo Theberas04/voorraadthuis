@@ -38,6 +38,7 @@ FILES=(
   "public/beheer.js"
   "public/uitgaven.js"
   "public/scanwachtrij.js"
+  "public/kledingpop.js"
   "public/favicon.svg"
   "public/manifest.webmanifest"
   "public/sw.js"

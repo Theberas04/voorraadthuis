@@ -236,7 +236,8 @@ test('het formulier levert dezelfde velden aan de wachtrij als aan de server',()
 test('de service worker houdt de wachtrij bij en stuurt hem later zelf weg',()=>{
   const sw=lees('public/sw.js');
   assert.match(sw,/importScripts\('\/scanwachtrij\.js\?v=1'\)/,'de wachtrij moet ook in de service worker bestaan');
-  assert.match(sw,/'voorraadthuis-v23'/);
+  const cache = sw.match(/'voorraadthuis-v(\d+)'/);
+  assert.ok(Number(cache[1]) >= 24, 'de cachenaam is opgehoogd sinds de offline functies');
   assert.match(sw,/\/scanwachtrij\.js\?v=1'/,'en in de app-voorraad voor offline staan');
   assert.match(sw,/addEventListener\('sync',[\s\S]{0,120}event\.tag === 'scanwachtrij'/,'achtergrondsynchronisatie op de juiste naam');
   assert.match(sw,/await wachtrij\.verstuurAlles\(\)/,'de service worker verstuurt alles via de wachtrij zelf');

@@ -84,7 +84,8 @@ test('dezelfde planning komt als losse onderdelen naar buiten, met dezelfde kenm
 
 test('de service worker kent de nieuwe bestanden en een nieuwe cachenaam', async () => {
   const sw = await (await call('/sw.js')).text();
-  assert.ok(sw.includes("'voorraadthuis-v23'"), 'de cachenaam hoort opgehoogd te zijn');
+  const cache = sw.match(/'voorraadthuis-v(\d+)'/);
+  assert.ok(cache && Number(cache[1]) >= 24, 'de cachenaam hoort opgehoogd te zijn');
   assert.ok(sw.includes("'/qr.js?v=1'"), 'en qr.js hoort in de lijst te staan');
   const html = await (await call('/')).text();
   assert.ok(html.includes('platen.js?v=7'), 'de platenpagina hoort met het nieuwe versienummer geladen te worden');
