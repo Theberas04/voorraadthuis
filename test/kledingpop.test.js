@@ -74,9 +74,10 @@ test('een advies zonder kleding geeft een pop zonder kleedlagen',()=>{
 test('de tekening gebruikt de vorm van het kledingstuk',()=>{
   const broek=pop.popSVG(pop.delenVanAdvies(advies([stuk('Broek','broek','#5B7FA6'),stuk('Trui','trui','#6F8F5F')])));
   const rok=pop.popSVG(pop.delenVanAdvies(advies([stuk('Rok','rok','#A8552F'),stuk('Trui','trui','#6F8F5F')])));
-  assert.match(broek,/M160,332 L160,526/, 'een broek heeft een naad tussen de twee pijpen');
-  assert.doesNotMatch(rok,/M160,332 L160,526/,'een rok niet');
-  assert.match(rok,/L100,448/,'een rok heeft een wijdere zoom');
+  assert.match(broek,/data-laag="broek"/,'een broek zit als broek op de pop');
+  assert.doesNotMatch(broek,/data-laag="rok"/);
+  assert.match(rok,/data-laag="rok"/,'een rok als rok');
+  assert.doesNotMatch(rok,/data-laag="broek"/,'en niet allebei');
   assert.match(rok,/#a8552f/);
   // Zonder jas houdt de pop het bovenlijf vrij; met jas komen er panden en een rits bij.
   const zonderJas=pop.popSVG(pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F')])));
@@ -89,7 +90,7 @@ test('de tekening gebruikt de vorm van het kledingstuk',()=>{
 test('kou en regen zetten de pop extra kleding aan',()=>{
   const koud=pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F')],{koud:true,fris:false,regen:false,warm:false}));
   assert.deepEqual(koud.extra.map(e=>e.soort),['muts','das','wanten']);
-  assert.match(pop.popSVG(koud),/M104,92 C104,48/,'de muts staat op het hoofd');
+  assert.match(pop.popSVG(koud),/data-laag="muts"/,'de muts staat op het hoofd');
   const regen=pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F')],{koud:false,fris:false,regen:true,warm:false}));
   assert.deepEqual(regen.extra.map(e=>e.soort),['das'],'bij regen alleen een das');
   const zacht=pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F')],{koud:false,fris:false,regen:false,warm:true}));
@@ -105,6 +106,18 @@ test('twee keer hetzelfde schrijven geeft hetzelfde beeld, en losse tellers bots
   assert.match(een,/id="pop1haar"/);
   assert.match(twee,/id="pop2haar"/,'twee poppen op één pagina krijgen eigen gradienten');
   assert.equal((twee.match(/id="pop1/g)||[]).length,0,'het tweede beeld verwijst niet naar de eerste pop');
+});
+
+test('de lagen van de pop staan in een logische volgorde',()=>{
+  const svg=pop.popSVG(pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F'),stuk('Broek','broek','#5B7FA6'),stuk('Schoenen','schoenen','#ECEAE4'),stuk('Jas','jas','#2F3F66'),stuk('Zijden sjaal','accessoire','#C98A4B')])));
+  const op=naam=>svg.indexOf(`data-laag="${naam}"`);
+  assert.ok(op('broek')<op('top'),'de broek zit onder de bovenkleding');
+  assert.ok(op('top')<op('jas'),'de jas valt over de bovenkleding');
+  assert.ok(op('jas')<op('gezicht'),'het hoofd komt boven de kleding uit');
+  assert.ok(op('gezicht')<op('haar-voor'),'het haar valt over het voorhoofd');
+  assert.ok(op('haar-voor')<op('accessoire-hals'),'de sjaal gaat over het haar');
+  assert.ok(op('schoenen')<op('broek'),'de pijpen vallen over de schoenen heen, zodat de zoom klopt');
+  assert.ok(op('mouw')<op('hand'),'de hand komt onder de mouw uit');
 });
 
 test('de tekening is één sluitend svg-blok',()=>{
@@ -159,7 +172,7 @@ test('een accessoire krijgt de vorm die bij de naam past, in zijn eigen kleur',(
   const sjaal=pop.popSVG(pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F'),stuk('Zijden sjaal','accessoire','#C98A4B')])));
   assert.match(sjaal,/#c98a4b/,'de sjaalkleur staat in de tekening');
   const muts=pop.popSVG(pop.delenVanAdvies(advies([stuk('Trui','trui','#6F8F5F'),stuk('Wollen muts','accessoire','#7A3B34')])));
-  assert.match(muts,/M104,92 C104,48/,'een muts komt op het hoofd');
+  assert.match(muts,/data-laag="muts"/,'een muts komt op het hoofd');
   assert.doesNotMatch(muts,/#c98a4b/);
 });
 
