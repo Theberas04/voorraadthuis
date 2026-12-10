@@ -4,9 +4,9 @@
    achtergrondsynchronisatie. */
 importScripts('/scanwachtrij.js?v=1');
 
-const CACHE = 'voorraadthuis-v26';
+const CACHE = 'voorraadthuis-v27';
 const GEGEVENS = 'voorraadthuis-gegevens';
-const SHELL = ['/', '/index.html', '/barcode-scan.js?v=1', '/qr.js?v=1', '/puzzels.js?v=3', '/beheer.js?v=2', '/uitgaven.js?v=1', '/scanwachtrij.js?v=1', '/kledingpop.js?v=3', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const SHELL = ['/', '/index.html', '/barcode-scan.js?v=1', '/qr.js?v=1', '/puzzels.js?v=3', '/beheer.js?v=2', '/uitgaven.js?v=1', '/scanwachtrij.js?v=1', '/kledingpop.js?v=4', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 // Wat de app nodig heeft om ook zonder internet iets te laten zien: de laatste stand van de
 // voorraad en de boodschappenlijst. Die twee komen uit een eigen cache en krijgen een kop
 // mee, zodat de pagina eerlijk kan zeggen dat het om de laatst bekende stand gaat.
