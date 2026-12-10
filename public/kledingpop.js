@@ -144,15 +144,20 @@
   // ---------------------------------------------------------------------------
   // Tekenen
   // ---------------------------------------------------------------------------
-  // Vaste maten van de pop: één bron voor alle lagen, zodat kleding en lijf op elkaar passen.
+  // De maten van de pop komen uit de foto die Tom stuurde: een meisje van ±6 hoofden hoog,
+  // met lang blond haar dat voor de schouders langs valt, een open fleecejas over een
+  // gebreide trui, een spijkerbroek met wijd uitlopende pijpen en stevige sneakers.
+  // Alles hangt aan deze maten, zodat kleding en lijf altijd op elkaar passen.
   const M = {
-    kop: { x: 160, y: 104, rx: 58, ry: 64 },
-    nek: { y0: 150, y1: 190 },
-    armL: 'M114,204 C104,246 100,286 106,328 C108,350 111,362 116,370',
-    armR: 'M206,204 C216,246 220,286 214,328 C212,350 209,362 204,370',
-    hand: { y: 372, xl: 116, xr: 204, r: 13 },
-    // De romp van schouder tot heup, gedeeld door lijf, bovenkleding en de jaspanden.
-    romp: 'M104,196 C122,183 198,183 216,196 C220,240 215,272 208,300 C206,312 204,318 202,324 L118,324 C116,318 114,312 112,300 C105,272 100,240 104,196 Z',
+    kop: { x: 160, y: 94, rx: 35, ry: 43 },
+    nek: { y0: 126, y1: 160 },
+    // De romp van schouder tot heup, gedeeld door het lijf, de bovenkleding en de jaspanden.
+    romp: 'M106,164 C122,152 198,152 214,164 C214,196 208,214 204,230 C208,244 210,254 208,264 L112,264 C110,254 112,244 116,230 C112,214 106,196 108,170 Z',
+    armL: 'M117,176 C110,208 106,250 104,294 C103,310 102,320 101,330',
+    armR: 'M203,176 C210,208 214,250 216,294 C217,310 218,320 219,330',
+    hand: { y: 334, xl: 102, xr: 218, r: 7.5 },
+    beenL: 'M132,258 C131,318 132,392 131,458 L152,458 C152,392 152,318 152,258 Z',
+    beenR: 'M188,258 C189,318 188,392 189,458 L168,458 C168,392 168,318 168,258 Z',
   };
 
   function popSVG(delen, opties) {
@@ -163,7 +168,7 @@
     const bovenkleur = delen.jurk ? delen.jurk.hex : (delen.top ? delen.top.hex : POP.huid);
     const isRok = Boolean(delen.onder && tekst(delen.onder.categorie).toLowerCase() === 'rok');
     const onderkleur = delen.onder ? delen.onder.hex : '';
-    const schoenkleur = delen.schoenen ? delen.schoenen.hex : '#eae7e0';
+    const schoenkleur = delen.schoenen ? delen.schoenen.hex : '#e9e6df';
     const heeftJas = Boolean(delen.jas);
     const heeftBoven = Boolean(delen.jurk || delen.top);
     const langeMouw = heeftJas || /trui|vest|overhemd|bov|blouse/i.test(tekst(delen.top && delen.top.categorie));
@@ -174,27 +179,25 @@
     // staat in plaats van zweeft.
     if (o.achtergrond !== false) {
       s.push(`<rect x="0" y="0" width="320" height="620" rx="28" fill="url(#${id}vlak)"/>`);
-      s.push(`<ellipse cx="160" cy="290" rx="210" ry="250" fill="url(#${id}gloed)"/>`);
+      s.push(`<ellipse cx="160" cy="270" rx="210" ry="230" fill="url(#${id}gloed)"/>`);
     }
-    s.push(`<ellipse cx="160" cy="542" rx="84" ry="13" fill="rgba(88,74,62,.14)"/>`);
-    s.push(`<ellipse cx="160" cy="538" rx="52" ry="7" fill="rgba(88,74,62,.10)"/>`);
+    s.push(`<ellipse cx="160" cy="512" rx="86" ry="12" fill="rgba(88,74,62,.14)"/>`);
+    s.push(`<ellipse cx="160" cy="508" rx="52" ry="6.5" fill="rgba(88,74,62,.10)"/>`);
 
     // Achterkant haar: één massa die achter het lijf langs tot over de schouders valt.
-    s.push(`<g data-laag="haar-achter"><path d="M96,94 C92,46 122,22 160,22 C198,22 228,46 224,94 C230,144 234,190 230,234 C228,250 214,260 204,250 C212,206 214,160 210,128 L108,130 C104,164 106,212 114,258 C104,268 90,258 88,242 C84,196 88,146 96,94 Z" fill="url(#${id}haar)" stroke="${rand}"/></g>`);
+    s.push(`<g data-laag="haar-achter"><path d="M104,104 C100,52 126,28 160,28 C194,28 220,52 216,104 C226,148 232,196 230,232 C228,250 200,258 160,258 C120,258 92,250 90,232 C88,196 94,148 104,104 Z" fill="url(#${id}haar)" stroke="${rand}"/></g>`);
 
     // Benen: huid, komen onder de broek of rok uit.
     s.push(`<g data-laag="benen" fill="${POP.huid}" stroke="${rand}">`
-      + `<path d="M130,314 C128,376 128,438 126,500 C125,507 129,510 136,510 L158,510 C158,438 158,376 158,314 Z"/>`
-      + `<path d="M190,314 C192,376 192,438 194,500 C195,507 191,510 184,510 L162,510 C162,438 162,376 162,314 Z"/>`
-      + `</g>`);
+      + `<path d="${M.beenL}"/><path d="${M.beenR}"/></g>`);
 
-    // Schoenen: stevige sneakers met een lichte zool.
-    const schoen = spiegelen => `<g data-laag="schoenen" transform="translate(${spiegelen ? 320 : 0},0) scale(${spiegelen ? -1 : 1},1)">
-      <path d="M106,490 C102,506 106,522 120,526 L148,526 C159,526 165,516 162,504 L158,486 C144,496 120,496 106,490 Z" fill="${schoenkleur}" stroke="${rand}"/>
-      <path d="M105,510 C116,522 152,522 163,508 L165,516 C155,528 114,528 106,520 Z" fill="#f7f5f0" stroke="${rand}"/>
-      <path d="M118,494 C136,488 150,486 160,492" stroke="${donkerder(schoenkleur, .3)}" stroke-width="4" fill="none"/>
-      <path d="M122,508 C138,502 152,500 161,506" stroke="${donkerder(schoenkleur, .16)}" stroke-width="3" fill="none"/>
-      <circle cx="154" cy="500" r="2.6" fill="${donkerder(schoenkleur, .35)}"/>
+    // Schoenen: stevige sneakers met een dikke lichte zool en een teen die naar buiten wijst.
+    const schoen = spiegel => `<g data-laag="schoenen" transform="translate(${spiegel ? 320 : 0},0) scale(${spiegel ? -1 : 1},1)">
+      <path d="M118,462 C111,470 107,482 110,492 C113,499 122,503 134,503 L152,503 C155,494 155,478 153,462 C142,468 128,468 118,462 Z" fill="${schoenkleur}" stroke="${rand}"/>
+      <path d="M110,490 C119,501 146,503 153,490 L156,499 C150,510 114,510 110,499 Z" fill="#f7f5f0" stroke="${rand}"/>
+      <path d="M116,469 C128,475 142,475 152,469" stroke="${donkerder(schoenkleur, .22)}" stroke-width="2.6" fill="none"/>
+      <path d="M113,482 C125,489 141,489 153,482" stroke="#cfc6b4" stroke-width="2.6" fill="none"/>
+      <path d="M118,494 C129,499 143,499 153,494" stroke="${donkerder(schoenkleur, .16)}" stroke-width="2" fill="none"/>
       </g>`;
     s.push(schoen(false), schoen(true));
 
@@ -202,52 +205,61 @@
     if (delen.onder && !delen.jurk) {
       if (isRok) {
         s.push(`<g data-laag="rok">
-          <path d="M124,314 C124,320 122,326 118,332 L104,440 C102,450 110,456 122,456 L198,456 C210,456 218,450 216,440 L202,332 C198,326 196,320 196,314 Z" fill="${onderkleur}" stroke="${rand}"/>
-          <path d="M124,318 C144,330 176,330 196,318" stroke="${lichter(onderkleur, .3)}" stroke-width="8" fill="none" opacity=".8"/>
-          <path d="M104,440 C132,452 188,452 216,440" stroke="${donkerder(onderkleur, .2)}" stroke-width="5" fill="none" opacity=".6"/>
-          <path d="M142,332 C138,372 134,412 132,448" stroke="${donkerder(onderkleur, .16)}" stroke-width="3" fill="none" opacity=".7"/>
-          <path d="M178,332 C182,372 186,412 188,448" stroke="${donkerder(onderkleur, .16)}" stroke-width="3" fill="none" opacity=".7"/>
+          <path d="M118,258 C118,264 116,270 112,276 L98,404 C96,414 106,420 118,420 L202,420 C214,420 224,414 222,404 L208,276 C204,270 202,264 202,258 Z" fill="${onderkleur}" stroke="${rand}"/>
+          <path d="M118,262 C140,274 180,274 202,262" stroke="${lichter(onderkleur, .3)}" stroke-width="7" fill="none" opacity=".8"/>
+          <path d="M98,404 C126,418 194,418 222,404" stroke="${donkerder(onderkleur, .2)}" stroke-width="5" fill="none" opacity=".6"/>
+          <path d="M138,278 C134,320 130,364 128,414" stroke="${donkerder(onderkleur, .16)}" stroke-width="3" fill="none" opacity=".7"/>
+          <path d="M182,278 C186,320 190,364 192,414" stroke="${donkerder(onderkleur, .16)}" stroke-width="3" fill="none" opacity=".7"/>
         </g>`);
       } else {
         s.push(`<g data-laag="broek">
-          <path d="M124,316 C123,358 124,384 126,406 C123,432 117,462 114,492 C113,500 118,504 126,504 L158,504 C158,472 158,436 157,406 C158,380 158,344 158,318 Z" fill="${onderkleur}" stroke="${rand}"/>
-          <path d="M196,316 C197,358 196,384 194,406 C197,432 203,462 206,492 C207,500 202,504 194,504 L162,504 C162,472 162,436 163,406 C162,380 162,344 162,318 Z" fill="${onderkleur}" stroke="${rand}"/>
-          <path d="M122,312 C144,326 176,326 198,312 L200,326 C176,340 144,340 120,326 Z" fill="${lichter(onderkleur, .16)}" stroke="${rand}"/>
-          <circle cx="160" cy="320" r="5" fill="${lichter(onderkleur, .5)}" stroke="${rand}"/>
-          <path d="M160,324 L160,404" stroke="${donkerder(onderkleur, .22)}" stroke-width="3" fill="none" opacity=".8"/>
-          <path d="M128,332 C140,342 150,348 154,352" stroke="${donkerder(onderkleur, .18)}" stroke-width="3" fill="none"/>
-          <path d="M192,332 C180,342 170,348 166,352" stroke="${donkerder(onderkleur, .18)}" stroke-width="3" fill="none"/>
-          <path d="M116,490 L152,490" stroke="${donkerder(onderkleur, .3)}" stroke-width="5" fill="none"/>
-          <path d="M168,490 L204,490" stroke="${donkerder(onderkleur, .3)}" stroke-width="5" fill="none"/>
-          <path d="M121,326 C118,372 120,428 123,488" stroke="${lichter(onderkleur, .12)}" stroke-width="6" fill="none" opacity=".45"/>
-          <path d="M199,326 C202,372 200,428 197,488" stroke="${lichter(onderkleur, .12)}" stroke-width="6" fill="none" opacity=".45"/>
+          <path d="M120,266 C120,300 127,336 130,364 C133,398 124,442 112,470 C110,478 116,482 124,482 L154,482 C156,442 156,400 156,364 C156,332 156,300 156,266 Z" fill="${onderkleur}" stroke="${rand}"/>
+          <path d="M200,266 C200,300 193,336 190,364 C187,398 196,442 208,470 C210,478 204,482 196,482 L166,482 C164,442 164,400 164,364 C164,332 164,300 164,266 Z" fill="${onderkleur}" stroke="${rand}"/>
+          <path d="M118,256 C140,268 180,268 202,256 L204,272 C180,284 140,284 116,272 Z" fill="${lichter(onderkleur, .16)}" stroke="${rand}"/>
+          <circle cx="160" cy="266" r="3.6" fill="${lichter(onderkleur, .5)}" stroke="${rand}"/>
+          <path d="M160,270 L160,300" stroke="${donkerder(onderkleur, .22)}" stroke-width="2.6" fill="none" opacity=".8"/>
+          <path d="M126,282 C138,290 148,294 152,298" stroke="${donkerder(onderkleur, .18)}" stroke-width="2.6" fill="none"/>
+          <path d="M194,282 C182,290 172,294 168,298" stroke="${donkerder(onderkleur, .18)}" stroke-width="2.6" fill="none"/>
+          <path d="M130,362 C139,368 149,370 155,370" stroke="${donkerder(onderkleur, .12)}" stroke-width="2.4" fill="none" opacity=".7"/>
+          <path d="M190,362 C181,368 171,370 165,370" stroke="${donkerder(onderkleur, .12)}" stroke-width="2.4" fill="none" opacity=".7"/>
+          <path d="M112,474 C122,480 144,480 154,474" stroke="${donkerder(onderkleur, .3)}" stroke-width="4" fill="none"/>
+          <path d="M208,474 C198,480 176,480 166,474" stroke="${donkerder(onderkleur, .3)}" stroke-width="4" fill="none"/>
+          <path d="M134,286 C130,330 132,388 124,466" stroke="${lichter(onderkleur, .14)}" stroke-width="7" fill="none" opacity=".25"/>
+          <path d="M186,286 C190,330 188,388 196,466" stroke="${lichter(onderkleur, .14)}" stroke-width="7" fill="none" opacity=".25"/>
         </g>`);
       }
     }
 
+    // Nek: kort, zodat alleen het stukje tussen kin en kraag zichtbaar blijft.
+    s.push(`<g data-laag="nek">
+      <path d="M150,122 L170,122 L171,160 L149,160 Z" fill="${POP.huid}"/>
+      <path d="M150,126 C155,133 165,133 170,126" stroke="${POP.huidSchaduw}" stroke-width="3" fill="none" opacity=".45"/>
+    </g>`);
+
     // Armen (huid).
-    s.push(`<path data-laag="arm" d="${M.armL}" stroke="${POP.huid}" stroke-width="26" stroke-linecap="round" fill="none"/>`);
-    s.push(`<path data-laag="arm" d="${M.armR}" stroke="${POP.huid}" stroke-width="26" stroke-linecap="round" fill="none"/>`);
+    s.push(`<path data-laag="arm" d="${M.armL}" stroke="${POP.huid}" stroke-width="19" stroke-linecap="round" fill="none"/>`);
+    s.push(`<path data-laag="arm" d="${M.armR}" stroke="${POP.huid}" stroke-width="19" stroke-linecap="round" fill="none"/>`);
 
     // Bovenkleding of jurk.
     if (delen.jurk) {
       s.push(`<g data-laag="jurk">
-        <path d="M108,198 C124,186 196,186 212,198 C216,240 212,272 206,300 C210,330 220,398 228,450 C230,460 222,466 210,466 L110,466 C98,466 90,460 92,450 C100,398 110,330 114,300 C108,272 104,240 108,198 Z" fill="${bovenkleur}" stroke="${rand}"/>
-        <path d="M114,286 C136,298 184,298 206,286" stroke="${donkerder(bovenkleur, .24)}" stroke-width="5" fill="none" opacity=".65"/>
-        <path d="M96,450 C124,464 196,464 224,450" stroke="${lichter(bovenkleur, .28)}" stroke-width="9" fill="none" opacity=".65"/>
-        <path d="M124,200 C138,182 182,182 196,200 C186,212 134,212 124,200 Z" fill="${bovenkleur}" stroke="${rand}"/>
-        <path d="M134,194 C146,206 174,206 186,194" stroke="${donkerder(bovenkleur, .22)}" stroke-width="4" fill="none"/>
-        <path d="M112,220 C136,214 184,214 208,220" stroke="${lichter(bovenkleur, .2)}" stroke-width="4" fill="none" opacity=".6"/>
+        <path d="M110,170 C124,158 196,158 210,170 C212,196 208,214 204,232 C210,268 222,346 230,398 C232,408 224,414 212,414 L108,414 C96,414 88,408 90,398 C98,346 110,268 116,232 C112,214 108,196 110,170 Z" fill="${bovenkleur}" stroke="${rand}"/>
+        <path d="M116,232 C138,244 182,244 204,232" stroke="${donkerder(bovenkleur, .24)}" stroke-width="5" fill="none" opacity=".6"/>
+        <path d="M94,398 C124,412 196,412 226,398" stroke="${lichter(bovenkleur, .28)}" stroke-width="8" fill="none" opacity=".6"/>
+        <path d="M138,166 C146,182 174,182 182,166 C174,176 146,176 138,166 Z" fill="${donkerder(bovenkleur, .14)}" stroke="${rand}"/>
+        <path d="M120,196 C140,190 180,190 200,196" stroke="${lichter(bovenkleur, .2)}" stroke-width="4" fill="none" opacity=".55"/>
       </g>`);
     } else if (delen.top) {
       s.push(`<g data-laag="top">
         <path d="${M.romp}" fill="${bovenkleur}" stroke="${rand}"/>
-        <path d="M124,198 C138,180 182,180 196,198 C186,210 134,210 124,198 Z" fill="${bovenkleur}" stroke="${rand}"/>
-        <path d="M132,192 C144,204 176,204 188,192" stroke="${donkerder(bovenkleur, .22)}" stroke-width="4" fill="none"/>
-        <path d="M112,312 C136,322 184,322 208,312" stroke="${lichter(bovenkleur, .2)}" stroke-width="6" fill="none" opacity=".65"/>
-        <path d="M160,196 C158,238 158,282 158,318" stroke="${donkerder(bovenkleur, .1)}" stroke-width="3" fill="none" opacity=".5"/>
-        <path d="M120,224 C114,258 114,286 118,308" stroke="${lichter(bovenkleur, .16)}" stroke-width="7" fill="none" opacity=".45"/>
-        <path d="M200,224 C206,258 206,286 202,308" stroke="${lichter(bovenkleur, .16)}" stroke-width="7" fill="none" opacity=".45"/>
+        <path d="M140,156 C148,176 172,176 180,156 C172,168 148,168 140,156 Z" fill="${donkerder(bovenkleur, .16)}" stroke="${rand}"/>
+        <path d="M112,258 C136,268 184,268 208,258" stroke="${donkerder(bovenkleur, .14)}" stroke-width="5" fill="none" opacity=".55"/>
+        <path d="M146,172 C143,208 143,236 146,260" stroke="${donkerder(bovenkleur, .1)}" stroke-width="2.2" fill="none" opacity=".45"/>
+        <path d="M154,172 C151,208 151,236 154,260" stroke="${donkerder(bovenkleur, .1)}" stroke-width="2.2" fill="none" opacity=".45"/>
+        <path d="M166,172 C169,208 169,236 166,260" stroke="${donkerder(bovenkleur, .1)}" stroke-width="2.2" fill="none" opacity=".45"/>
+        <path d="M174,172 C177,208 177,236 174,260" stroke="${donkerder(bovenkleur, .1)}" stroke-width="2.2" fill="none" opacity=".45"/>
+        <path d="M124,214 C118,228 118,244 122,256" stroke="${lichter(bovenkleur, .16)}" stroke-width="6" fill="none" opacity=".4"/>
+        <path d="M196,214 C202,228 202,244 198,256" stroke="${lichter(bovenkleur, .16)}" stroke-width="6" fill="none" opacity=".4"/>
       </g>`);
     } else {
       s.push(`<g data-laag="lijf"><path d="${M.romp}" fill="${POP.huid}" stroke="${rand}"/></g>`);
@@ -258,86 +270,84 @@
       const mouw = heeftJas ? jaskleur : bovenkleur;
       if (langeMouw) {
         s.push(`<g data-laag="mouw">
-          <path d="M112,206 C102,248 98,288 104,330 C106,352 110,364 115,372" stroke="${mouw}" stroke-width="29" stroke-linecap="round" fill="none"/>
-          <path d="M208,206 C218,248 222,288 216,330 C214,352 210,364 205,372" stroke="${mouw}" stroke-width="29" stroke-linecap="round" fill="none"/>
-          <path d="M110,364 C112,370 113,374 116,377" stroke="${lichter(mouw, .3)}" stroke-width="29" stroke-linecap="round" fill="none"/>
-          <path d="M210,364 C208,370 207,374 204,377" stroke="${lichter(mouw, .3)}" stroke-width="29" stroke-linecap="round" fill="none"/>
+          <path d="M116,176 C110,208 107,248 105,290 C104,306 103,316 102,326" stroke="${mouw}" stroke-width="21" stroke-linecap="round" fill="none"/>
+          <path d="M204,176 C210,208 213,248 215,290 C216,306 217,316 218,326" stroke="${mouw}" stroke-width="21" stroke-linecap="round" fill="none"/>
+          <path d="M102,320 C102,325 102,329 102,332" stroke="${lichter(mouw, .28)}" stroke-width="22" stroke-linecap="round" fill="none"/>
+          <path d="M218,320 C218,325 218,329 218,332" stroke="${lichter(mouw, .28)}" stroke-width="22" stroke-linecap="round" fill="none"/>
         </g>`);
       } else {
         s.push(`<g data-laag="mouw">
-          <path d="M112,206 C104,232 102,252 104,270" stroke="${mouw}" stroke-width="29" stroke-linecap="round" fill="none"/>
-          <path d="M208,206 C216,232 218,252 216,270" stroke="${mouw}" stroke-width="29" stroke-linecap="round" fill="none"/>
+          <path d="M116,176 C110,198 108,216 110,232" stroke="${mouw}" stroke-width="21" stroke-linecap="round" fill="none"/>
+          <path d="M204,176 C210,198 212,216 210,232" stroke="${mouw}" stroke-width="21" stroke-linecap="round" fill="none"/>
         </g>`);
       }
     }
-    s.push(`<circle data-laag="hand" cx="${M.hand.xl}" cy="${M.hand.y}" r="${M.hand.r}" fill="${POP.huid}" stroke="${rand}"/>`);
-    s.push(`<circle data-laag="hand" cx="${M.hand.xr}" cy="${M.hand.y}" r="${M.hand.r}" fill="${POP.huid}" stroke="${rand}"/>`);
+    s.push(`<ellipse data-laag="hand" cx="${M.hand.xl}" cy="${M.hand.y}" rx="6.4" ry="8.4" fill="${POP.huid}" stroke="${rand}"/>`);
+    s.push(`<ellipse data-laag="hand" cx="${M.hand.xr}" cy="${M.hand.y}" rx="6.4" ry="8.4" fill="${POP.huid}" stroke="${rand}"/>`);
 
-    // De jas: twee panden met een kraag en een zachte rand, zodat het een fleece lijkt.
+    // De jas: een open fleece met een kraag, twee panden en een zachte rand.
     if (heeftJas) {
-      const jasDonker = donkerder(jaskleur, .16);
+      const jasDonker = donkerder(jaskleur, .18);
       s.push(`<g data-laag="jas">`);
       s.push(`<g filter="url(#${id}vacht)">`);
-      s.push(`<path d="M106,200 C102,188 112,176 126,172 L148,190 L150,326 L120,334 C110,334 102,326 100,314 Z" fill="url(#${id}jas)" stroke="${rand}"/>`);
-      s.push(`<path d="M214,200 C218,188 208,176 194,172 L172,190 L170,326 L200,334 C210,334 218,326 220,314 Z" fill="url(#${id}jas)" stroke="${rand}"/>`);
-      s.push(`<path d="M124,182 C138,166 182,166 196,182 C190,200 176,210 160,210 C144,210 130,200 124,182 Z" fill="${lichter(jaskleur, .14)}" stroke="${rand}"/>`);
+      s.push(`<path d="M104,172 C98,164 104,152 118,148 L146,166 L148,258 C148,262 144,266 140,266 L118,268 C110,268 103,262 102,252 Z" fill="url(#${id}jas)" stroke="${rand}"/>`);
+      s.push(`<path d="M216,172 C222,164 216,152 202,148 L174,166 L172,258 C172,262 176,266 180,266 L202,268 C210,268 217,262 218,252 Z" fill="url(#${id}jas)" stroke="${rand}"/>`);
+      s.push(`<path d="M120,156 C132,140 188,140 200,156 C192,174 178,184 160,184 C142,184 128,174 120,156 Z" fill="${jaskleur}" stroke="${rand}"/>`);
       s.push(`</g>`);
-      s.push(`<path d="M132,178 C146,190 174,190 188,178" stroke="${lichter(jaskleur, .22)}" stroke-width="3" fill="none"/>`);
-      s.push(`<path d="M160,208 L160,326" stroke="${lichter(jaskleur, .55)}" stroke-width="4"/>`);
-      s.push(`<circle cx="160" cy="214" r="5" fill="${lichter(jaskleur, .65)}" stroke="${rand}"/>`);
-      s.push(`<path d="M160,218 L160,230" stroke="${lichter(jaskleur, .65)}" stroke-width="3"/>`);
-      s.push(`<path d="M114,282 L138,288" stroke="${jasDonker}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
-      s.push(`<path d="M206,282 L182,288" stroke="${jasDonker}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
-      s.push(`<path d="M104,316 C112,328 146,330 154,328" stroke="${jasDonker}" stroke-width="5" fill="none" opacity=".8"/>`);
-      s.push(`<path d="M216,316 C208,328 174,330 166,328" stroke="${jasDonker}" stroke-width="5" fill="none" opacity=".8"/>`);
+      s.push(`<path d="M128,154 C142,168 178,168 192,154" stroke="${lichter(jaskleur, .22)}" stroke-width="3" fill="none"/>`);
+      s.push(`<path d="M148,172 L148,262" stroke="${jasDonker}" stroke-width="2.4" fill="none" opacity=".8"/>`);
+      s.push(`<path d="M172,172 L172,262" stroke="${jasDonker}" stroke-width="2.4" fill="none" opacity=".8"/>`);
+      s.push(`<circle cx="160" cy="190" r="3.2" fill="${lichter(jaskleur, .6)}" stroke="${rand}"/>`);
+      s.push(`<path d="M160,194 L160,208" stroke="${lichter(jaskleur, .6)}" stroke-width="2.4"/>`);
+      s.push(`<path d="M112,224 L130,228" stroke="${jasDonker}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+      s.push(`<path d="M208,224 L190,228" stroke="${jasDonker}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+      s.push(`<path d="M104,256 C112,264 134,266 142,264" stroke="${jasDonker}" stroke-width="4" fill="none" opacity=".8"/>`);
+      s.push(`<path d="M216,256 C208,264 186,266 178,264" stroke="${jasDonker}" stroke-width="4" fill="none" opacity=".8"/>`);
       s.push(`</g>`);
     }
 
-    // Nek en hoofd.
-    s.push(`<g data-laag="nek">
-      <path d="M153,156 L167,156 L168,184 L152,184 Z" fill="${POP.huid}"/>
-      <path d="M152,158 C158,164 162,164 168,158" stroke="${POP.huidSchaduw}" stroke-width="4" fill="none" opacity=".45"/>
-    </g>`);
+    // Hoofd (de nek staat al eerder in de tekening, zodat de kraag eroverheen valt).
     // Oren achter het haar langs.
-    s.push(`<ellipse cx="104" cy="124" rx="8" ry="12" fill="${POP.huid}" stroke="${rand}"/>`);
-    s.push(`<ellipse cx="216" cy="124" rx="8" ry="12" fill="${POP.huid}" stroke="${rand}"/>`);
+    s.push(`<ellipse cx="126" cy="104" rx="6" ry="9" fill="${POP.huid}" stroke="${rand}"/>`);
+    s.push(`<ellipse cx="194" cy="104" rx="6" ry="9" fill="${POP.huid}" stroke="${rand}"/>`);
     s.push(`<ellipse data-laag="hoofd" cx="${M.kop.x}" cy="${M.kop.y}" rx="${M.kop.rx}" ry="${M.kop.ry}" fill="url(#${id}huid)" stroke="${rand}"/>`);
 
-    // Gezicht: eerst het gezicht, dan valt het haar er overheen.
+    // Gezicht: grote blauwe ogen, dunne wenkbrauwen, een klein neusje en een open glimlach.
     s.push(`<g data-laag="gezicht">
-      <ellipse cx="138" cy="126" rx="15" ry="16" fill="#ffffff" stroke="${rand}"/>
-      <ellipse cx="182" cy="126" rx="15" ry="16" fill="#ffffff" stroke="${rand}"/>
-      <circle cx="139" cy="128" r="10" fill="${POP.oog}"/>
-      <circle cx="181" cy="128" r="10" fill="${POP.oog}"/>
-      <circle cx="139" cy="128" r="10" fill="none" stroke="${POP.oogRing}" stroke-width="1.6"/>
-      <circle cx="181" cy="128" r="10" fill="none" stroke="${POP.oogRing}" stroke-width="1.6"/>
-      <circle cx="139" cy="129" r="4.6" fill="#22303f"/>
-      <circle cx="181" cy="129" r="4.6" fill="#22303f"/>
-      <circle cx="135.5" cy="124" r="3" fill="#ffffff" opacity=".95"/>
-      <circle cx="177.5" cy="124" r="3" fill="#ffffff" opacity=".95"/>
-      <path d="M125,114 C133,109 146,109 152,114" stroke="#3a4a58" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/>
-      <path d="M168,114 C174,109 187,109 195,114" stroke="#3a4a58" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/>
-      <path d="M126,102 C134,95 149,97 156,104" stroke="#bd8b42" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M164,104 C171,97 186,95 194,102" stroke="#bd8b42" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M159,142 C162,149 162,152 157,154" stroke="${POP.huidSchaduw}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
-      <path d="M149,160 C154,170 166,170 171,160" stroke="${POP.mond}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-      <path d="M153,168 C157,172 163,172 167,168" stroke="${donkerder(POP.mond, .12)}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
-      <ellipse cx="124" cy="150" rx="11" ry="6" fill="#f08f8f" opacity=".22"/>
-      <ellipse cx="196" cy="150" rx="11" ry="6" fill="#ef8f8f" opacity=".22"/>
+      <ellipse cx="140" cy="96" rx="11.5" ry="12.5" fill="#fdfbf7" stroke="${rand}"/>
+      <ellipse cx="180" cy="96" rx="11.5" ry="12.5" fill="#fdfbf7" stroke="${rand}"/>
+      <circle cx="140" cy="97" r="8.4" fill="${POP.oog}"/>
+      <circle cx="180" cy="97" r="8.4" fill="${POP.oog}"/>
+      <circle cx="140" cy="97" r="8.4" fill="none" stroke="${POP.oogRing}" stroke-width="1.4"/>
+      <circle cx="180" cy="97" r="8.4" fill="none" stroke="${POP.oogRing}" stroke-width="1.4"/>
+      <circle cx="140" cy="98" r="3.8" fill="#22303f"/>
+      <circle cx="180" cy="98" r="3.8" fill="#22303f"/>
+      <circle cx="137" cy="93.5" r="2.6" fill="#ffffff" opacity=".95"/>
+      <circle cx="177" cy="93.5" r="2.6" fill="#ffffff" opacity=".95"/>
+      <path d="M129,89 C134,84 146,83 151,88" stroke="#4a3a2c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M169,88 C174,83 186,84 191,89" stroke="#4a3a2c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M151,86 C153,83 154,81 154,79" stroke="#4a3a2c" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M169,86 C167,83 166,81 166,79" stroke="#4a3a2c" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M131,76 C138,70 148,70 155,75" stroke="#c1914c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M165,75 C172,70 182,70 189,76" stroke="#c1914c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M158,110 C161,116 161,119 157,120" stroke="${POP.huidSchaduw}" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M147,124 C152,136 168,136 173,124 C168,130 152,130 147,124 Z" fill="#c0656d"/>
+      <path d="M149,124.5 C154,129 166,129 171,124.5 C166,127 154,127 149,124.5 Z" fill="#fdfbf7"/>
+      <path d="M148,121.5 C153,126 167,126 172,121.5" stroke="#a8545c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="130" cy="112" rx="9" ry="5" fill="#f08f8f" opacity=".22"/>
+      <ellipse cx="190" cy="112" rx="9" ry="5" fill="#ef8f8f" opacity=".22"/>
     </g>`);
 
-    // Haar: een ponykap over het voorhoofd en lokken die voor de schouders langs vallen.
+    // Haar: een scheiding bovenop, met lokken die langs het gezicht voor de schouders vallen.
     s.push(`<g data-laag="haar-voor">
-      <path d="M104,114 C100,52 126,26 160,26 C194,26 220,52 216,114 C210,102 198,96 186,98 C170,106 150,106 134,98 C122,96 110,102 104,114 Z" fill="url(#${id}haar)" stroke="${rand}"/>
-      <path d="M106,108 C110,140 108,168 102,192 C98,208 100,220 106,224 C113,228 120,222 122,210 C125,184 124,152 122,130 C121,118 117,110 115,105 Z" fill="url(#${id}haar)" stroke="${rand}"/>
-      <path d="M214,108 C210,140 212,168 218,192 C222,208 220,220 214,224 C207,228 200,222 198,210 C195,184 196,152 198,130 C199,118 203,110 205,105 Z" fill="url(#${id}haar)" stroke="${rand}"/>
-      <path d="M111,132 C108,160 106,184 104,204" stroke="${lichter(POP.haar, .3)}" stroke-width="4" fill="none" opacity=".4"/>
-      <path d="M209,132 C212,160 214,184 216,204" stroke="${lichter(POP.haar, .3)}" stroke-width="4" fill="none" opacity=".4"/>
-      <path d="M156,30 C146,44 138,64 134,82" stroke="${POP.haarDonker}" stroke-width="3" fill="none" opacity=".5"/>
-      <path d="M120,86 C142,68 182,66 204,84" stroke="${POP.haarDonker}" stroke-width="3" fill="none" opacity=".28"/>
-      <path d="M116,116 C118,156 112,196 102,232" stroke="${lichter(POP.haar, .35)}" stroke-width="4" fill="none" opacity=".5"/>
-      <path d="M204,116 C202,156 208,196 218,232" stroke="${lichter(POP.haar, .35)}" stroke-width="4" fill="none" opacity=".5"/>
-      <path d="M128,54 C148,36 178,36 196,54" stroke="${lichter(POP.haar, .35)}" stroke-width="5" fill="none" opacity=".5"/>
+      <path d="M104,108 C100,56 126,30 160,30 C194,30 220,56 216,108 C205,92 191,84 178,86 C169,76 151,76 142,86 C129,84 115,92 104,108 Z" fill="url(#${id}haar)" stroke="${rand}"/>
+      <path d="M106,78 C101,116 100,158 102,198 C103,214 106,228 112,234 C118,238 124,231 123,220 C121,188 118,152 117,120 C116,102 111,86 109,80 Z" fill="url(#${id}haar)" stroke="${rand}"/>
+      <path d="M214,78 C219,116 220,158 218,198 C217,214 214,228 208,234 C202,238 196,231 197,220 C199,188 202,152 203,120 C204,102 209,86 211,80 Z" fill="url(#${id}haar)" stroke="${rand}"/>
+      <path d="M115,120 C112,158 110,196 112,222" stroke="${lichter(POP.haar, .3)}" stroke-width="4" fill="none" opacity=".42"/>
+      <path d="M205,120 C208,158 210,196 208,222" stroke="${lichter(POP.haar, .3)}" stroke-width="4" fill="none" opacity=".42"/>
+      <path d="M168,34 C160,48 152,66 148,84" stroke="${POP.haarDonker}" stroke-width="3" fill="none" opacity=".45"/>
+      <path d="M124,60 C142,42 180,42 198,62" stroke="${lichter(POP.haar, .35)}" stroke-width="5" fill="none" opacity=".45"/>
+      <path d="M134,86 C142,74 178,74 186,86" stroke="${POP.haarDonker}" stroke-width="2.6" fill="none" opacity=".3"/>
     </g>`);
 
     // Accessoires uit het advies: hun eigen vorm en kleur.
@@ -345,39 +355,39 @@
       const soort = accessoireSoort(a.naam), k = a.hex;
       if (soort === 'hals') {
         s.push(`<g data-laag="accessoire-hals">
-          <path d="M132,172 C148,188 172,188 188,172 L190,190 C172,204 148,204 130,190 Z" fill="${k}" stroke="${rand}"/>
-          <path d="M184,188 C192,208 195,228 192,246 L176,242 C179,224 179,208 174,190 Z" fill="${lichter(k, .14)}" stroke="${rand}"/>
-          <path d="M138,180 C152,192 168,192 182,180" stroke="${lichter(k, .3)}" stroke-width="3" fill="none" opacity=".55"/>
+          <path d="M138,158 C148,170 172,170 182,158 L184,178 C170,190 150,190 136,178 Z" fill="${k}" stroke="${rand}"/>
+          <path d="M180,176 C188,196 190,216 186,232 L172,228 C175,210 175,194 170,178 Z" fill="${lichter(k, .14)}" stroke="${rand}"/>
+          <path d="M144,166 C154,176 168,176 178,166" stroke="${lichter(k, .3)}" stroke-width="3" fill="none" opacity=".55"/>
         </g>`);
       } else if (soort === 'hoofd') {
         s.push(`<g data-laag="muts">
-          <path d="M102,88 C102,42 128,20 160,20 C192,20 218,42 218,88 C198,74 122,74 102,88 Z" fill="${k}" stroke="${rand}"/>
-          <path d="M100,80 C124,66 196,66 220,80 L222,98 C196,82 124,82 98,98 Z" fill="${lichter(k, .16)}" stroke="${rand}"/>
-          <circle cx="160" cy="14" r="12" fill="${lichter(k, .16)}" stroke="${rand}"/>
-          <path d="M118,58 C138,40 182,40 202,58" stroke="${lichter(k, .3)}" stroke-width="4" fill="none" opacity=".5"/>
+          <path d="M102,84 C102,36 128,18 160,18 C192,18 218,36 218,84 C198,70 122,70 102,84 Z" fill="${k}" stroke="${rand}"/>
+          <path d="M100,76 C124,62 196,62 220,76 L222,94 C196,78 124,78 98,94 Z" fill="${lichter(k, .16)}" stroke="${rand}"/>
+          <circle cx="160" cy="12" r="10" fill="${lichter(k, .16)}" stroke="${rand}"/>
+          <path d="M120,54 C140,36 180,36 200,54" stroke="${lichter(k, .3)}" stroke-width="4" fill="none" opacity=".5"/>
         </g>`);
       } else if (soort === 'riem') {
         s.push(`<g data-laag="riem">
-          <path d="M120,310 C144,324 176,324 200,310 L202,326 C176,340 144,340 118,326 Z" fill="${k}" stroke="${rand}"/>
-          <rect x="151" y="314" width="18" height="14" rx="3" fill="${lichter(k, .35)}" stroke="${rand}"/>
+          <path d="M116,252 C140,264 180,264 204,252 L206,268 C180,280 140,280 114,268 Z" fill="${k}" stroke="${rand}"/>
+          <rect x="152" y="258" width="16" height="12" rx="3" fill="${lichter(k, .35)}" stroke="${rand}"/>
         </g>`);
       } else if (soort === 'tas') {
         s.push(`<g data-laag="tas">
-          <path d="M206,296 C214,288 232,288 240,296 L244,348 C244,354 238,358 232,358 L214,358 C208,358 202,354 202,348 Z" fill="${k}" stroke="${rand}"/>
-          <path d="M212,296 C216,278 230,278 234,296" stroke="${lichter(k, .3)}" stroke-width="4" fill="none"/>
-          <path d="M206,320 L240,320" stroke="${lichter(k, .2)}" stroke-width="3" fill="none" opacity=".7"/>
+          <path d="M214,252 C222,244 240,244 248,252 L252,300 C252,306 246,310 240,310 L222,310 C216,310 210,306 210,300 Z" fill="${k}" stroke="${rand}"/>
+          <path d="M220,252 C224,234 238,234 242,252" stroke="${lichter(k, .3)}" stroke-width="4" fill="none"/>
+          <path d="M214,276 L248,276" stroke="${lichter(k, .2)}" stroke-width="3" fill="none" opacity=".7"/>
         </g>`);
       } else if (soort === 'handen') {
         s.push(`<g data-laag="wanten">
-          <circle cx="${M.hand.xl}" cy="${M.hand.y}" r="16" fill="${k}" stroke="${rand}"/>
-          <circle cx="${M.hand.xr}" cy="${M.hand.y}" r="16" fill="${k}" stroke="${rand}"/>
-          <path d="M107,374 C109,370 115,370 117,374" stroke="${lichter(k, .35)}" stroke-width="3" fill="none"/>
-          <path d="M203,374 C205,370 211,370 213,374" stroke="${lichter(k, .35)}" stroke-width="3" fill="none"/>
+          <ellipse cx="${M.hand.xl}" cy="${M.hand.y}" rx="11" ry="13" fill="${k}" stroke="${rand}"/>
+          <ellipse cx="${M.hand.xr}" cy="${M.hand.y}" rx="11" ry="13" fill="${k}" stroke="${rand}"/>
+          <path d="M94,330 C96,326 104,326 106,330" stroke="${lichter(k, .35)}" stroke-width="3" fill="none"/>
+          <path d="M214,330 C216,326 224,326 226,330" stroke="${lichter(k, .35)}" stroke-width="3" fill="none"/>
         </g>`);
       } else if (soort === 'bril') {
         s.push(`<g data-laag="bril" fill="${lichter(k, .6)}" stroke="${k}" stroke-width="3" opacity=".6">
-          <rect x="118" y="104" width="38" height="32" rx="9"/><rect x="164" y="104" width="38" height="32" rx="9"/>
-          <path d="M156,118 L164,118" fill="none"/>
+          <rect x="124" y="84" width="32" height="26" rx="8"/><rect x="164" y="84" width="32" height="26" rx="8"/>
+          <path d="M156,96 L164,96" fill="none"/>
         </g>`);
       }
     }
@@ -385,23 +395,23 @@
     // Extra's door het weer: muts, das en wanten.
     if (extras.includes('muts')) {
       s.push(`<g data-laag="muts">
-        <path d="M102,88 C102,42 128,20 160,20 C192,20 218,42 218,88 C198,74 122,74 102,88 Z" fill="#b4544f" stroke="${rand}"/>
-        <path d="M100,80 C124,66 196,66 220,80 L222,98 C196,82 124,82 98,98 Z" fill="#c96b64" stroke="${rand}"/>
-        <circle cx="160" cy="14" r="12" fill="#c96b64" stroke="${rand}"/>
+        <path d="M102,84 C102,36 128,18 160,18 C192,18 218,36 218,84 C198,70 122,70 102,84 Z" fill="#b4544f" stroke="${rand}"/>
+        <path d="M100,76 C124,62 196,62 220,76 L222,94 C196,78 124,78 98,94 Z" fill="#c96b64" stroke="${rand}"/>
+        <circle cx="160" cy="12" r="10" fill="#c96b64" stroke="${rand}"/>
       </g>`);
     }
     if (extras.includes('das')) {
       s.push(`<g data-laag="das">
-        <path d="M132,172 C148,188 172,188 188,172 L190,192 C172,206 148,206 130,192 Z" fill="#5f7ea6" stroke="${rand}"/>
-        <path d="M184,190 C192,210 195,230 192,248 L176,244 C179,226 179,210 174,192 Z" fill="#6d8cb4" stroke="${rand}"/>
+        <path d="M138,158 C148,170 172,170 182,158 L184,180 C170,192 150,192 136,180 Z" fill="#5f7ea6" stroke="${rand}"/>
+        <path d="M180,178 C188,198 190,218 186,234 L172,230 C175,212 175,196 170,180 Z" fill="#6d8cb4" stroke="${rand}"/>
       </g>`);
     }
     if (extras.includes('wanten')) {
       s.push(`<g data-laag="wanten">
-        <circle cx="${M.hand.xl}" cy="${M.hand.y}" r="16" fill="#5f7ea6" stroke="${rand}"/>
-        <circle cx="${M.hand.xr}" cy="${M.hand.y}" r="16" fill="#5f7ea6" stroke="${rand}"/>
-        <path d="M107,374 C109,370 115,370 117,374" stroke="#a8bdd6" stroke-width="3" fill="none"/>
-        <path d="M203,374 C205,370 211,370 213,374" stroke="#a8bdd6" stroke-width="3" fill="none"/>
+        <ellipse cx="${M.hand.xl}" cy="${M.hand.y}" rx="11" ry="13" fill="#5f7ea6" stroke="${rand}"/>
+        <ellipse cx="${M.hand.xr}" cy="${M.hand.y}" rx="11" ry="13" fill="#5f7ea6" stroke="${rand}"/>
+        <path d="M94,330 C96,326 104,326 106,330" stroke="#a8bdd6" stroke-width="3" fill="none"/>
+        <path d="M214,330 C216,326 224,326 226,330" stroke="#a8bdd6" stroke-width="3" fill="none"/>
       </g>`);
     }
 
@@ -409,21 +419,21 @@
       <linearGradient id="${id}vlak" x1="0" y1="0" x2="0.3" y2="1">
         <stop offset="0" stop-color="${POP.achtergrond[0]}"/><stop offset="1" stop-color="${POP.achtergrond[1]}"/>
       </linearGradient>
-      <radialGradient id="${id}gloed" cx="0.5" cy="0.34" r="0.62">
-        <stop offset="0" stop-color="#fffaf1" stop-opacity=".85"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/>
+      <radialGradient id="${id}gloed" cx="0.5" cy="0.3" r="0.62">
+        <stop offset="0" stop-color="#fffaf1" stop-opacity=".9"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/>
       </radialGradient>
-      <radialGradient id="${id}huid" cx="0.4" cy="0.32" r="0.78">
+      <radialGradient id="${id}huid" cx="0.4" cy="0.3" r="0.8">
         <stop offset="0" stop-color="${lichter(POP.huid, .34)}"/><stop offset=".72" stop-color="${POP.huid}"/><stop offset="1" stop-color="${donkerder(POP.huid, .07)}"/>
       </radialGradient>
       <linearGradient id="${id}haar" x1="0.2" y1="0" x2="0.7" y2="1">
-        <stop offset="0" stop-color="${lichter(POP.haar, .22)}"/><stop offset=".55" stop-color="${POP.haar}"/><stop offset="1" stop-color="${POP.haarDonker}"/>
+        <stop offset="0" stop-color="${lichter(POP.haar, .26)}"/><stop offset=".5" stop-color="${POP.haar}"/><stop offset="1" stop-color="${POP.haarDonker}"/>
       </linearGradient>
       <linearGradient id="${id}jas" x1="0.1" y1="0" x2="0.6" y2="1">
         <stop offset="0" stop-color="${lichter(jaskleur || '#33456b', .26)}"/><stop offset="1" stop-color="${donkerder(jaskleur || '#33456b', .16)}"/>
       </linearGradient>
       <filter id="${id}vacht" x="-15%" y="-15%" width="130%" height="130%">
-        <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="11" result="ruis"/>
-        <feDisplacementMap in="SourceGraphic" in2="ruis" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="11" result="ruis"/>
+        <feDisplacementMap in="SourceGraphic" in2="ruis" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
     </defs>`;
 

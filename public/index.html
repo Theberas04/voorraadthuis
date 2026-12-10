@@ -554,7 +554,7 @@
 </div>
 
 <script src="/barcode-scan.js?v=1"></script>
-<script src="kledingpop.js?v=1"></script>
+<script src="kledingpop.js?v=2"></script>
 <script src="scanwachtrij.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];function localDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}let state={have:[],need:[],recipes:[],recipeTotaal:0,recipeQuery:'',recipeLand:'',recipeDetails:new Map(),plans:[],shiftTemplates:[],profiles:[],smsSettings:null,recipeToSchedule:null,stock:'have',page:'stock',selectedDate:localDate(new Date()),recipeLimit:24,month:new Date(),recipeModus:'alle',dieet:'',dieetFilters:null,kookpotMarge:2,kookpotSamenvatting:null,porties:{},kookmodus:null,weekVan:'',weekTot:'',weer:null};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function api(url,options={}){const r=await fetch(url,{...options,headers:{'content-type':'application/json',...(options.headers||{})}});let d;try{d=await r.json()}catch{d={}}if(!r.ok)throw Error(d.error||'Er ging iets mis.');return d}const payload=(method,data)=>({method,body:JSON.stringify(data)});const nlGetal=waarde=>{const n=Number(waarde);return Number.isFinite(n)?String(n).replace('.',','):String(waarde??'')};

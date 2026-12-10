@@ -146,13 +146,13 @@ test('de lijst naast de pop noemt de laag, de naam en de kleur',()=>{
 
 test('de pagina en de service worker kennen de pop',()=>{
   const html=lees('public/index.html');
-  assert.match(html,/<script src="kledingpop\.js\?v=1"><\/script>/,'de pagina laadt de module');
+  assert.match(html,/<script src="kledingpop\.js\?v=2"><\/script>/,'de pagina laadt de module');
   assert.match(html,/id="kledingPopVlak"/,'met een plek voor de tekening');
   assert.match(html,/id="kledingPopLijst"/,'en een plek voor de lijst erlangs');
   assert.match(html,/KledingPop\.popSVG/,'de pagina tekent de pop zelf');
   assert.match(html,/KledingPop\.delenVanAdvies/);
   const sw=lees('public/sw.js');
-  assert.match(sw,/'\/kledingpop\.js\?v=1'/,'de service worker bewaart het bestand voor offline gebruik');
+  assert.match(sw,/'\/kledingpop\.js\?v=2'/,'de service worker bewaart het bestand voor offline gebruik');
   assert.match(sw,/voorraadthuis-v2[4-9]|voorraadthuis-v[3-9]\d/,'de cachemap is opgehoogd');
 });
 
