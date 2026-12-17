@@ -652,3 +652,10 @@ De app roept `https://account.cheapconnect.net/API/v1/sms/SendSMS` aan met `apik
 
 
 Zonder eigen kanaal werkt de knop dus altijd, maar op een desktopcomputer gebeurt er niets: daar is geen berichten-app om te openen. Wil je vanaf elke machine echt versturen, kies dan een gateway of Twilio.
+
+## Gerelateerde projecten
+
+Bekeken als inspiratie; er is geen code uit die projecten overgenomen.
+
+- [TandoorRecipes/recipes](https://github.com/TandoorRecipes/recipes) — zelf-gehoste recepten-app met maaltijdplanning en boodschappenlijsten.
+- [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) en [Clooos/Bubble-Card](https://github.com/Clooos/Bubble-Card) — dashboardkaarten voor Home Assistant, handig zodra je VoorraadThuis via Home Assistant ontsluit (zoals bij het sms-kanaal).
