@@ -1,0 +1,16 @@
+{
+  "_uitleg": "Voorbeeldconfiguratie voor de eigen VoorraadThuis-kaart in Home Assistant. Zet het kaartbestand in config/www/ en gebruik de resource hieronder. Kopieer de 'kaart' naar je dashboard in YAML-modus.",
+  "resources": [
+    {
+      "url": "/local/voorraadthuis-kaart.js",
+      "type": "module"
+    }
+  ],
+  "kaart": {
+    "type": "custom:voorraadthuis-kaart",
+    "url": "http://192.168.1.81/api/homeassistant/kaart",
+    "token": "KIES-EIGEN-TOKEN",
+    "titel": "VoorraadThuis",
+    "app_url": "http://192.168.1.81/"
+  }
+}

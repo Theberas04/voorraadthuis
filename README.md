@@ -474,6 +474,105 @@ Ontbreekt de hoes van een plaat die al in je verzameling staat, dan haalt de app
 
 *Barcodeherkenning voor platen*: `GET /api/platen/zoek?code=<barcode>` (met `?force=1` om opnieuw te zoeken). De opzoeking wordt lokaal bewaard, dus de tweede keer is het antwoord direct en werkt het ook zonder internet.
 
+## Home Assistant-kaart
+
+VoorraadThuis levert de gegevens die een dashboard nodig heeft als één plat
+JSON-antwoord, plus een eigen kaart die dat antwoord als een nette, compacte
+kaart toont. Zo zie je in Home Assistant in één oogopslag de voorraad die bijna
+op is, de open regels van de boodschappenlijst, de maaltijden van vandaag en het
+aantal recepten.
+
+### Het eindpunt
+
+`GET /api/homeassistant/kaart` geeft platte JSON:
+
+```json
+{
+  "app": "VoorraadThuis",
+  "updated": "2026-12-31T12:00:00.000Z",
+  "aantalRecepten": 9807,
+  "voorraadBijnaOp": {
+    "aantal": 2,
+    "items": [{"id": 1, "naam": "Halfvolle melk", "aantal": 1, "eenheid": "pak"}]
+  },
+  "boodschappen": {
+    "aantal": 2,
+    "items": [{"id": 1, "naam": "Volkorenbrood", "hoeveelheid": "1 stuks"}]
+  },
+  "weekplannerVandaag": {
+    "datum": "2026-12-31",
+    "aantalGepland": 2,
+    "maaltijden": [
+      {"id": "ontbijt", "naam": "Ontbijt", "recipeId": 1, "recept": "Pasta pesto", "porties": 2},
+      {"id": "lunch", "naam": "Lunch", "recipeId": null, "recept": null, "porties": null},
+      {"id": "diner", "naam": "Diner", "recipeId": 5, "recept": "Boerenkoolstamppot", "porties": 4}
+    ]
+  }
+}
+```
+
+Een product geldt als **bijna op** bij één stuk of minder (`aantal <= 1`).
+
+### Beveiliging: het token
+
+De koppeling gebruikt hetzelfde idee als het sms-kanaal. Onder **Beheer →
+Instellingen** kun je één token zetten (`GET`/`PUT /api/instellingen/homeassistant`).
+Is er een token gezet, dan moet elk verzoek dat meesturen, als
+`Authorization: Bearer <token>` of als `?token=<token>`; anders antwoordt de app
+met `401`. Is er geen token gezet, dan is het eindpunt open — handig op je eigen
+netwerk. Het token zelf komt nooit terug in een antwoord (alleen `tokenSet` en
+`[REDACTED]`), net als bij de sms-geheimen.
+
+### De eigen kaart: `public/homeassistant/voorraadthuis-kaart.js`
+
+Eén zelfgeschreven custom element `<voorraadthuis-kaart>`, in platte JavaScript
+met eigen CSS in een shadow DOM. Geen framework (geen Lit of wat dan ook), geen
+bouwstap en geen bestand van buiten. De kaart haalt de JSON op, toont een kop met
+een statuskleur (groen = alles op orde, blauw = iets op de lijst, oranje =
+voorraad bijna op), de regels met aantallen en een tikbare knop naar de app.
+
+In Home Assistant, in drie stappen:
+
+1. **Bestand klaarzetten.** Zet `public/homeassistant/voorraadthuis-kaart.js` in
+   `config/www/` van Home Assistant, bijvoorbeeld als
+   `config/www/voorraadthuis-kaart.js`.
+2. **Resource toevoegen.** Ga naar *Instellingen → Dashboards → Bronnen* (of zet
+   het in `configuration.yaml`) en voeg toe:
+   ```yaml
+   lovelace:
+     resources:
+       - url: /local/voorraadthuis-kaart.js
+         type: module
+   ```
+3. **Kaart plaatsen.** Bewerk je dashboard → *Kaart toevoegen* → kies **Handmatig**
+   (of *Ruwe configuratie-editor*) en plak:
+   ```yaml
+   type: custom:voorraadthuis-kaart
+   url: http://192.168.1.81/api/homeassistant/kaart
+   token: KIES-EIGEN-TOKEN     # alleen als je er een in de app hebt gezet
+   titel: VoorraadThuis
+   app_url: http://192.168.1.81/   # waar een tik naartoe gaat
+   ```
+
+Home Assistant herkent een eigen kaart doordat het element de naam achter
+`custom:` draagt (`custom:voorraadthuis-kaart` → `<voorraadthuis-kaart>`); de
+kaart leest de configuratie via `setConfig`. Een kant-en-klaar voorbeeld staat in
+[`examples/homeassistant/`](examples/homeassistant/) — zowel als YAML
+(`voorraadthuis-kaart.yaml`) als als JSON (`voorraadthuis-kaart.json`).
+
+**Zonder Home Assistant bekijken.** Open `http://<IP>/homeassistant-kaart.html`
+in de app. De bovenste kaart op die pagina gebruikt vaste voorbeeldgegevens
+(attribuut `demo`) en werkt zonder server; de onderste haalt de echte gegevens
+op. Zo kun je de kaart of je opmaak bekijken zonder een draaiende Home Assistant.
+
+> **Waarom eigen werk?** Het idee — een kleine, nette kaart met een kop, regels en
+> een statuskleur voor het dashboard — is vergeleken met
+> [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) en
+> [Clooos/Bubble-Card](https://github.com/Clooos/Bubble-Card), maar er is **niets
+> overgenomen**: geen code, geen tekst en geen asset. Die projecten zijn bovendien
+> in een andere taal en met een framework geschreven; deze kaart is eigen,
+> afhankelijkheidsvrije JavaScript in de stijl van de rest van de app.
+
 ## Proxmox LXC installeren (zoals BeatSync)
 
 VoorraadThuis installeer je op dezelfde manier als BeatSync: voer op de Proxmox-host als root uit:
@@ -558,6 +657,10 @@ npm start    # http://localhost:3000
 | `public/puzzels.js` | De puzzelpagina in de app: scannen, invullen, filteren en de kaarten met status. |
 | `public/qr.js` | Maakt de QR-code van het agenda-adres, helemaal in de browser (bytemodus, foutcorrectie M, versies 1–10); in de tests nagerekend tegen een andere uitvoering én teruggelezen met jsQR. |
 | `agenda.js` | Het agenda-bestand (.ics) van de maaltijd- en werkplanning: diensten als afspraken met tijd, het recept als hele-dag-item, met tijdzone en regelvouwing volgens RFC 5545. |
+| `homeassistant.js` | De Home Assistant-koppeling: één plat JSON-antwoord voor het dashboard (voorraad bijna op, boodschappenlijst, maaltijden van vandaag, aantal recepten) met een eigen token in de instellingen. |
+| `public/homeassistant/voorraadthuis-kaart.js` | De eigen kaart: een zelfgeschreven custom element met eigen CSS in een shadow DOM, zonder framework (idee vergeleken met lovelace-mushroom en Bubble-Card, niets overgenomen). |
+| `public/homeassistant/voorraadthuis-kaart-test.html` | Testpagina om de kaart zonder Home Assistant te bekijken (`/homeassistant-kaart.html`). |
+| `examples/homeassistant/` | Voorbeeldconfiguratie van de kaart voor Home Assistant (YAML en JSON). |
 | `wardrobe.js` | Het garderobe-onderdeel (Kledingkast): kledingkasten, kleding, was, setjes, draaghistorie en de adviesregels. |
 | `platen.js` | De platenverzameling: lp's met barcodeherkenning via MusicBrainz, hoezen uit het Cover Art Archive en de verzameling per locatie. |
 | `public/index.html` | De hele webpagina: opmaak, mobiele indeling en app-logica van alle tabs. |
@@ -591,6 +694,8 @@ npm start    # http://localhost:3000
 | `PUT`/`DELETE /api/weekplanner/<datum>/<ontbijt\|lunch\|diner>` | Een maaltijdmoment vullen, bijstellen of leegmaken (`{recipeId,porties}`; leeg of `null` wist de regel). |
 | `GET /api/weekplanner/recept?recept=&porties=` | Eén recept verschalen naar een aantal porties, met elke hoeveelheid meteen leesbaar (`1/2`, `1 1/2`, `500 gram`, `1 liter`). |
 | `POST /api/weekplanner/boodschappen` | Met `{van,tot}` de ingrediënten van de hele week samenvoegen tot één regel per product en op de bestaande boodschappenlijst zetten. |
+| `GET /api/homeassistant/kaart` | De gegevens voor het dashboard als platte JSON (voorraad bijna op, boodschappenlijst, maaltijden van vandaag, aantal recepten). Met een token in de instellingen via `Authorization: Bearer <token>` of `?token=<token>`. |
+| `GET/PUT /api/instellingen/homeassistant` | Het token van de Home Assistant-koppeling lezen en zetten; het token zelf komt nooit terug (alleen `tokenSet` en `[REDACTED]`). |
 | `POST /api/shopping/<id>/afvinken` | Afvinken in de winkel: het product gaat de voorraad in en van de lijst af. |
 | `GET /api/weer`, `PUT /api/weer/instellingen` | De plaats voor het weer lezen en zetten (`{plaats}`, `{lat,lon}` of `{aan}`), met de verwachting van vandaag en de bron. |
 | `GET/PUT/DELETE /api/planner/<datum>`, `GET /api/planner?month=` | Dagplanning met recept, landkeuken en diensten. |
@@ -670,4 +775,4 @@ Zonder eigen kanaal werkt de knop dus altijd, maar op een desktopcomputer gebeur
 De **weekplanner** en de **boodschappenlijst** zijn eigen code, hier geschreven. Het idee — een week vol maaltijden plannen en daar de boodschappen van samenvoegen — is vergeleken met [TandoorRecipes/recipes](https://github.com/TandoorRecipes/recipes) (een zelf-gehoste recepten-app met maaltijdplanning en boodschappenlijsten), maar er is **niets overgenomen**: geen code, geen tekst, geen recept en geen asset. De receptbron met naamsvermelding blijft staan: de duizenden recepten komen uit de open Wikibooks-kookboeken en UniTools World Recipes, met bronvermelding en licentielink per recept ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), zie [`recipe-data/README.md`](recipe-data/README.md)), en die vermelding hoort bij elk recept te blijven.
 
 - [TandoorRecipes/recipes](https://github.com/TandoorRecipes/recipes) — inspiratie voor het idee van maaltijdplanning en boodschappenlijsten; geen onderdelen overgenomen.
-- [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) en [Clooos/Bubble-Card](https://github.com/Clooos/Bubble-Card) — dashboardkaarten voor Home Assistant, handig zodra je VoorraadThuis via Home Assistant ontsluit (zoals bij het sms-kanaal). Ook hiervan is niets overgenomen.
+- [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) en [Clooos/Bubble-Card](https://github.com/Clooos/Bubble-Card) — inspiratie voor het **idee** van nette, compacte dashboardkaarten voor Home Assistant. De **Home Assistant-koppeling** (`homeassistant.js`), het eindpunt (`/api/homeassistant/kaart`) en de **eigen kaart** (`public/homeassistant/voorraadthuis-kaart.js`) zijn volledig eigen code: platte JavaScript met eigen CSS in een shadow DOM, geen framework, geen Lit en geen bestand van buiten. Er is **niets overgenomen** — geen code, geen tekst en geen asset.

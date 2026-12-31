@@ -1,0 +1,20 @@
+# Voorbeeldconfiguratie voor de eigen VoorraadThuis-kaart in Home Assistant.
+# Dit is eigen werk (zie README -> Home Assistant-kaart en Herkomst van onderdelen).
+
+# 1) Zet het kaartbestand in config/www/, bijvoorbeeld als
+#    config/www/voorraadthuis-kaart.js, en voeg de resource toe in
+#    Instellingen -> Dashboards -> Bronnen (of in configuration.yaml):
+lovelace:
+  resources:
+    - url: /local/voorraadthuis-kaart.js
+      type: module
+
+# 2) Zet de kaart op je dashboard (Bewerk dashboard -> Ruwe configuratie-editor):
+type: custom:voorraadthuis-kaart
+url: http://192.168.1.81/api/homeassistant/kaart
+token: KIES-EIGEN-TOKEN
+titel: VoorraadThuis
+app_url: http://192.168.1.81/
+
+# Zonder token in de instellingen laat je de regel token weg en is het eindpunt
+# open op je eigen netwerk.

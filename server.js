@@ -16,6 +16,9 @@ const { createBeheer } = require('./beheer');
 const { createUitgaven } = require('./uitgaven');
 const { maakAgenda, maakItems, bestandsnaam } = require('./agenda');
 const { createEigenRecepten, DIETEN, isEigenId } = require('./eigen-recepten');
+// Home Assistant: één plat JSON-antwoord voor het dashboard en de eigen kaart.
+// Eigen werk; zie homeassistant.js en README → Herkomst van onderdelen.
+const { createHomeAssistant } = require('./homeassistant');
 // Eigen weekplanner: per dag ontbijt, lunch en diner plannen en de ingrediënten
 // van de hele week samenvoegen (eigen werk; zie README → Herkomst van onderdelen).
 const { createWeekplanner, verschaalRecept, voegWeekSamen, MAALTIJDEN } = require('./weekplanner');
@@ -120,6 +123,18 @@ const eigenRecepten = createEigenRecepten({ db, mediaDir: MEDIA_DIR });
 // De weekplanner bewaart zijn keuzes in dezelfde database; of een recept bestaat
 // wordt via het receptenboek gecontroleerd, zodat je geen onbekend id plant.
 const weekplanner = createWeekplanner({ db, receptById: id => Boolean(recipeById(id)) });
+// Home Assistant-koppeling: levert de gegevens voor het dashboard als platte JSON.
+// De maaltijden van vandaag komen uit de weekplanner; de receptnaam uit het boek.
+const homeassistant = createHomeAssistant({
+  db,
+  producten: products,
+  boodschappen: shopping,
+  receptAantal: () => RECIPES.length,
+  vandaag: lokaleDatum,
+  week: datum => weekplanner.week(datum, datum)[0],
+  receptNaam: id => { const r = recipeById(id); return r ? r.name : ''; },
+  maaltijden: MAALTIJDEN,
+});
 // Het boek opnieuw samenstellen na elke wijziging: de eigen recepten eruit, de
 // actuele erin, en de zoektekst-cache leeg zodat het zoeken niet op een oude
 // naam blijft hangen.
@@ -194,6 +209,18 @@ const server=http.createServer(async(req,res)=>{let url;try{url=new URL((req.url
   const regels=items.map(r=>`- ${r.hoeveelheid} ${r.naam}`).join('\n');
   return json(res,200,{count:lijst.length,items,text:regels||'',empty:lijst.length===0,updated:new Date().toISOString()});
  }
+ // Home Assistant-kaart: de gegevens voor het dashboard als één plat JSON-antwoord.
+ // Eigen route en eigen werk (zie homeassistant.js en README → Herkomst van onderdelen).
+ // Beveiliging als bij het sms-kanaal: staat er een token in de instellingen, dan
+ // moet elk verzoek dat meesturen als Authorization: Bearer <token> of ?token=.
+ if(url.pathname==='/api/homeassistant/kaart'&&req.method==='GET'){
+  if(!homeassistant.tokenToegestaan(req))return json(res,401,{error:'Geen geldig Home Assistant-token. Stuur het mee als Authorization: Bearer <token> of ?token=<token>.'});
+  return json(res,200,homeassistant.kaart());
+ }
+ // Het token van de Home Assistant-koppeling lezen en zetten; het token zelf komt
+ // nooit terug, alleen of het gezet is.
+ if(url.pathname==='/api/instellingen/homeassistant'&&req.method==='GET')return json(res,200,homeassistant.instellingen());
+ if(url.pathname==='/api/instellingen/homeassistant'&&req.method==='PUT'){try{return json(res,200,homeassistant.bewaarInstellingen(await body(req)));}catch(e){return json(res,400,{error:e.message});}}
  if(url.pathname==='/api/recipes/landen'&&req.method==='GET'){const telling=new Map();for(const r of RECIPES)telling.set(r.cuisine,(telling.get(r.cuisine)||0)+1);return json(res,200,[...telling].map(([cuisine,aantal])=>({cuisine,aantal})).sort((a,b)=>a.cuisine.localeCompare(b.cuisine,'nl')));}
  // Welke onderdelen van de app zichtbaar zijn. De platenfunctie zelf is zichtbaar;
  // de waarde en de inventaris (totaalwaarde, printbare lijst en CSV) staan standaard
@@ -448,6 +475,7 @@ if(url.pathname==='/api/weekplanner/boodschappen'&&req.method==='POST'){
  // Eenvoudige tekstcontrole voor de installatie- en updatescripts (de app luistert
  // zelf op poort 80; er zit geen nginx meer voor).
  if(req.method==='GET'&&(url.pathname==='/healthz'||url.pathname==='/healthz/')){res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'no-cache','x-voorraadthuis':'app'});return res.end('ok\n');}
+ if(req.method==='GET'&&(url.pathname==='/homeassistant-kaart.html'||url.pathname==='/homeassistant/kaart-demo')){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});return fs.createReadStream(path.join(__dirname,'public','homeassistant','voorraadthuis-kaart-test.html')).pipe(res);}
  if(req.method==='GET'){const rel=url.pathname.slice(1);if(rel&&rel!=='index.html'&&!rel.includes('..')&&/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(rel)){const file=path.join(__dirname,'public',rel),publicDir=path.join(__dirname,'public');if(path.dirname(file).startsWith(publicDir)&&fs.existsSync(file)&&fs.statSync(file).isFile()){const types={'.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.ico':'image/x-icon','.txt':'text/plain; charset=utf-8'};const type=types[path.extname(file)];if(type){res.writeHead(200,{'content-type':type,'cache-control':rel==='sw.js'?'no-cache':'public, max-age=3600'});return fs.createReadStream(file).pipe(res);}}}}
  if(req.method==='GET'&&(url.pathname==='/'||url.pathname==='/index.html')){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});return fs.createReadStream(path.join(__dirname,'public','index.html')).pipe(res);}
 // Het certificaat van de app zelf, zodat je het op je telefoon kunt installeren en de
