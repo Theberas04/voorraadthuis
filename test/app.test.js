@@ -507,7 +507,7 @@ test('de bovenbalk houdt Beheer helemaal achteraan en Profielen zit er niet meer
   const html=await(await call('/')).text();
   const balk=html.slice(html.indexOf('<nav class="nav"'),html.indexOf('</nav>')+6);
   const volgorde=[...balk.matchAll(/data-page="([a-z]+)"/g)].map(stuk=>stuk[1]);
-  assert.deepEqual(volgorde,['stock','recipes','kast','platen','puzzels','uitgaven','calendar','shopping','beheer'],'Beheer hoort de laatste knop te zijn');
+  assert.deepEqual(volgorde,['stock','recipes','kast','platen','puzzels','uitgaven','calendar','weekplanner','shopping','beheer'],'Beheer hoort de laatste knop te zijn');
   assert.ok(balk.trimEnd().endsWith('<button data-page="beheer">⚙ Beheer</button></nav>'),'en meteen achter de laatste knop te staan');
 });
 

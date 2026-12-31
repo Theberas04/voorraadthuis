@@ -16,6 +16,9 @@ const { createBeheer } = require('./beheer');
 const { createUitgaven } = require('./uitgaven');
 const { maakAgenda, maakItems, bestandsnaam } = require('./agenda');
 const { createEigenRecepten, DIETEN, isEigenId } = require('./eigen-recepten');
+// Eigen weekplanner: per dag ontbijt, lunch en diner plannen en de ingrediënten
+// van de hele week samenvoegen (eigen werk; zie README → Herkomst van onderdelen).
+const { createWeekplanner, verschaalRecept, voegWeekSamen, MAALTIJDEN } = require('./weekplanner');
 // Rekenkern van de keuken: voorraad vergelijken met recepten, hoeveelheden
 // omrekenen naar een ander aantal porties en de boodschappen van een week
 // samenvoegen tot één regel per product.
@@ -114,6 +117,9 @@ const beheer = createBeheer({ db, appDir: __dirname, dataDir: process.env.BEHEER
 // Eigen recepten: wat de gebruiker zelf toevoegt, met foto, voedingswaarde per
 // portie en dieetkeuzes. Ze staan tussen de meegeleverde recepten in het boek.
 const eigenRecepten = createEigenRecepten({ db, mediaDir: MEDIA_DIR });
+// De weekplanner bewaart zijn keuzes in dezelfde database; of een recept bestaat
+// wordt via het receptenboek gecontroleerd, zodat je geen onbekend id plant.
+const weekplanner = createWeekplanner({ db, receptById: id => Boolean(recipeById(id)) });
 // Het boek opnieuw samenstellen na elke wijziging: de eigen recepten eruit, de
 // actuele erin, en de zoektekst-cache leeg zodat het zoeken niet op een oude
 // naam blijft hangen.
@@ -345,7 +351,56 @@ if(x.aantal!=null||x.action==='min'||x.action==='plus'){const p=db.prepare('SELE
   for(const regel of samengevoegd)addShoppingItem({name:regel.name,quantity:regel.quantity,unit:regel.unit});
   return json(res,200,{ok:true,van,tot,aantalDagen:dagenMetRecept.length,aantalRecepten:recepten.size,aantalRegels:samengevoegd.length,regels:samengevoegd,dagen:dagenMetRecept,zonderRecept});
  }
- // Afvinken in de winkel: het product gaat de voorraad in en van de lijst af.
+ // ---------------------------------------------------------------------------
+// Weekplanner: per dag ontbijt, lunch en diner een recept plannen en de
+// ingrediënten van de hele week samenvoegen. Eigen werk — het idee is vergeleken
+// met wat TandoorRecipes doet, maar er is niets overgenomen.
+// ---------------------------------------------------------------------------
+if(url.pathname==='/api/weekplanner'&&req.method==='GET'){
+  const van=String(url.searchParams.get('van')||''),tot=String(url.searchParams.get('tot')||'');
+  if(!validDate(van)||!validDate(tot))return json(res,400,{error:'Geef een geldige begin- en einddatum op.'});
+  const begin=new Date(`${van}T12:00:00`),eind=new Date(`${tot}T12:00:00`);
+  const dagen=Math.round((eind-begin)/86400000)+1;
+  if(dagen<1)return json(res,400,{error:'De einddatum ligt voor de begindatum.'});
+  if(dagen>31)return json(res,400,{error:'Kies een periode van maximaal 31 dagen.'});
+  return json(res,200,{van,tot,aantalDagen:dagen,maaltijden:MAALTIJDEN,dagen:weekplanner.week(van,tot)});
+}
+const wpMoment=url.pathname.match(/^\/api\/weekplanner\/(\d{4}-\d{2}-\d{2})\/(ontbijt|lunch|diner)$/);
+if(wpMoment&&req.method==='PUT'){
+  try{const gepland=weekplanner.bewaar(wpMoment[1],wpMoment[2],await body(req));return json(res,200,{ok:true,datum:wpMoment[1],maaltijd:wpMoment[2],gepland});}
+  catch(e){return json(res,400,{error:e.message});}
+}
+if(wpMoment&&req.method==='DELETE'){weekplanner.verwijder(wpMoment[1],wpMoment[2]);return json(res,200,{ok:true});}
+// De verschaling van één recept, met elke hoeveelheid meteen leesbaar (1/2, 1 1/2,
+// 500 gram, 1 1/2 kilogram). Zo kan de pagina een voorbeeld tonen zonder zelf te rekenen.
+if(url.pathname==='/api/weekplanner/recept'&&req.method==='GET'){
+  const recept=recipeById(url.searchParams.get('recept'));
+  if(!recept)return json(res,404,{error:'Recept niet gevonden.'});
+  const portiesTekst=url.searchParams.get('porties');
+  let porties=null;
+  if(portiesTekst!=null&&portiesTekst!==''){
+    const gevraagd=Number(portiesTekst);
+    if(!Number.isInteger(gevraagd)||gevraagd<1||gevraagd>24)return json(res,400,{error:'Kies een aantal porties tussen 1 en 24.'});
+    porties=gevraagd;
+  }
+  return json(res,200,{id:recept.id,name:recept.name,servings:recept.servings??null,porties,ingredienten:verschaalRecept(recept,porties)});
+}
+// De ingrediënten van de hele week samenvoegen tot één regel per product en op de
+// bestaande boodschappenlijst zetten: daar zit het afvinkvakje per regel al.
+if(url.pathname==='/api/weekplanner/boodschappen'&&req.method==='POST'){
+  const x=await body(req);
+  const van=String(x.van||''),tot=String(x.tot||'');
+  if(!validDate(van)||!validDate(tot))return json(res,400,{error:'Geef een geldige begin- en einddatum op.'});
+  const begin=new Date(`${van}T12:00:00`),eind=new Date(`${tot}T12:00:00`);
+  const dagen=Math.round((eind-begin)/86400000)+1;
+  if(dagen<1)return json(res,400,{error:'De einddatum ligt voor de begindatum.'});
+  if(dagen>31)return json(res,400,{error:'Kies een periode van maximaal 31 dagen.'});
+  const momenten=weekplanner.momenten(van,tot);
+  const regels=voegWeekSamen(momenten,recipeById);
+  for(const regel of regels)addShoppingItem({name:regel.name,quantity:regel.quantity,unit:regel.unit});
+  return json(res,200,{ok:true,van,tot,aantalMaaltijden:momenten.length,aantalRecepten:new Set(momenten.map(m=>m.recipeId)).size,aantalRegels:regels.length,regels});
+}
+// Afvinken in de winkel: het product gaat de voorraad in en van de lijst af.
  const afvinkMatch=url.pathname.match(/^\/api\/shopping\/(\d+)\/afvinken$/);
  if(afvinkMatch&&req.method==='POST'){
   const item=db.prepare('SELECT * FROM shopping WHERE id=?').get(Number(afvinkMatch[1]));

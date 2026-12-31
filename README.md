@@ -312,6 +312,28 @@ Boven de kalender staan de knoppen **📅 Deze maand (.ics)**, **📅 Hele agend
 🎬 **[Stille rondleiding: een recept plannen (15 sec · 1280×720 · zonder audio)](docs/img/recepten-plannen-rondleiding.mp4)** — van receptkaart tot kalender, met echte schermen uit een geïsoleerde demodatabase.
 
 
+### Weekplanner
+
+Een week in één oogopslag: **per dag ontbijt, lunch en diner** vullen met een recept uit het eigen boek van 9.807 recepten. Eigen recepten horen er ook bij.
+
+- **Porties en verschaling**: bij elk moment zet je het aantal personen. De app rekent de hoeveelheden van het recept om naar jouw aantal en toont ze meteen leesbaar — `1/2`, `1 1/2`, `2/3`, `500 gram`, `1 1/2 kilogram`, `1 liter` of een heel getal. Wat je per stuk koopt (eieren, blikken, pakken) blijft een heel aantal.
+- **Weeknavigatie**: met ‹ en › ga je een week terug of vooruit; **Deze week** brengt je terug naar de week van vandaag. De week loopt van maandag tot en met zondag.
+- **Per moment een recept**: kies uit het hele boek via de zoekbalk. Wat al gepland staat blijft in het keuzemenu staan, ook als het buiten de zoekresultaten valt; onder elk moment zie je de omgerekende hoeveelheden als controle.
+- De keuzes worden in de bestaande SQLite-database bewaard (één regel per dag en moment) en blijven dus staan tussen sessies.
+
+**Waarom eigen werk.** De opzet — een week vol maaltijden plannen en daar de boodschappen van samenvoegen — is vergeleken met wat [TandoorRecipes](https://github.com/TandoorRecipes/recipes) doet, maar er is niets overgenomen: geen code, geen tekst, geen recept, geen ontwerp. De planner, de breuken- en eenhedenlogica (`weekplanner.js`) en het scherm zijn hier zelf geschreven, in dezelfde huisstijl en op dezelfde database als de rest van de app.
+
+### Boodschappenlijst
+
+De boodschappenlijst is de lijst die de app al had voor wat op is en wat je vanuit een recept toevoegt; de weekplanner vult diezelfde lijst.
+
+- **De hele week in één keer**: druk in de weekplanner op **Zet week op boodschappenlijst**. De app haalt de ingrediënten van alle geplande maaltijden op, telt de hoeveelheden van hetzelfde product bij elkaar op (**ontdubbeling**) en zet het resultaat als één regel per product op de lijst. 400 gram tomaten op maandag plus 250 gram op donderdag wordt 650 gram; 1500 ml wordt 1,5 liter.
+- **Een vinkje per regel**: op de boodschappenlijst zit bij elke regel een afvinkvakje. Afvinken betekent *gekocht* — het product gaat de voorraad in en van de lijst af.
+- Wat per stuk gaat blijft per stuk, en hoeveelheden in echt verschillende eenheden (gram tegen stuks) blijven losse regels.
+- Onder de weekplanner zie je de samengevoegde regels terug, met per regel waar ze vandaan komen.
+
+**Waarom eigen werk.** Ook hier is het idee (de ingrediënten van een week samenvoegen tot één boodschappenlijst) vergeleken met TandoorRecipes, maar volledig zelf geschreven. Het samenvoegen en ontdubbelen gebeurt in de bestaande rekenkern (`keuken.js`), zodat de app één manier van omrekenen houdt; de weekplanner gebruikt die en voegt er de eigen breuken- en eenhedenweergave aan toe. Er is geen nieuw pakket aan de app toegevoegd.
+
 ### Kleding (Kledingkast)
 
 | Kast | Vandaag | Was | Analyse |
@@ -565,6 +587,10 @@ npm start    # http://localhost:3000
 | `GET /api/kookpot?max=2&q=&country=&vanaf=&aantal=` | Wat je met je voorraad kunt maken: per recept wat er nog ontbreekt, hoeveel ingrediënten je al in huis hebt en of het nu te maken is. `max` is hoeveel ingrediënten er mogen ontbreken (0–3). |
 | `POST /api/shopping/recipes/<id>` | Ingrediënten op de boodschappenlijst; met `{porties}` omgerekend, met `{alleenOntbrekend:true}` alleen wat nog niet in huis is. |
 | `POST /api/shopping/week` | Met `{van,tot}` alle geplande recepten in die periode (maximaal 31 dagen) samengevoegd op de lijst; het antwoord vertelt per regel uit welke dagen hij komt. |
+| `GET /api/weekplanner?van=&tot=` | De weekplanner: per dag ontbijt, lunch en diner (maximaal 31 dagen), met de drie maaltijdmomenten en wat er gepland staat. |
+| `PUT`/`DELETE /api/weekplanner/<datum>/<ontbijt\|lunch\|diner>` | Een maaltijdmoment vullen, bijstellen of leegmaken (`{recipeId,porties}`; leeg of `null` wist de regel). |
+| `GET /api/weekplanner/recept?recept=&porties=` | Eén recept verschalen naar een aantal porties, met elke hoeveelheid meteen leesbaar (`1/2`, `1 1/2`, `500 gram`, `1 liter`). |
+| `POST /api/weekplanner/boodschappen` | Met `{van,tot}` de ingrediënten van de hele week samenvoegen tot één regel per product en op de bestaande boodschappenlijst zetten. |
 | `POST /api/shopping/<id>/afvinken` | Afvinken in de winkel: het product gaat de voorraad in en van de lijst af. |
 | `GET /api/weer`, `PUT /api/weer/instellingen` | De plaats voor het weer lezen en zetten (`{plaats}`, `{lat,lon}` of `{aan}`), met de verwachting van vandaag en de bron. |
 | `GET/PUT/DELETE /api/planner/<datum>`, `GET /api/planner?month=` | Dagplanning met recept, landkeuken en diensten. |
@@ -639,9 +665,9 @@ De app roept `https://account.cheapconnect.net/API/v1/sms/SendSMS` aan met `apik
 
 Zonder eigen kanaal werkt de knop dus altijd, maar op een desktopcomputer gebeurt er niets: daar is geen berichten-app om te openen. Wil je vanaf elke machine echt versturen, kies dan een gateway of Twilio.
 
-## Gerelateerde projecten
+## Herkomst van onderdelen
 
-Bekeken als inspiratie; er is geen code uit die projecten overgenomen.
+De **weekplanner** en de **boodschappenlijst** zijn eigen code, hier geschreven. Het idee — een week vol maaltijden plannen en daar de boodschappen van samenvoegen — is vergeleken met [TandoorRecipes/recipes](https://github.com/TandoorRecipes/recipes) (een zelf-gehoste recepten-app met maaltijdplanning en boodschappenlijsten), maar er is **niets overgenomen**: geen code, geen tekst, geen recept en geen asset. De receptbron met naamsvermelding blijft staan: de duizenden recepten komen uit de open Wikibooks-kookboeken en UniTools World Recipes, met bronvermelding en licentielink per recept ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), zie [`recipe-data/README.md`](recipe-data/README.md)), en die vermelding hoort bij elk recept te blijven.
 
-- [TandoorRecipes/recipes](https://github.com/TandoorRecipes/recipes) — zelf-gehoste recepten-app met maaltijdplanning en boodschappenlijsten.
-- [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) en [Clooos/Bubble-Card](https://github.com/Clooos/Bubble-Card) — dashboardkaarten voor Home Assistant, handig zodra je VoorraadThuis via Home Assistant ontsluit (zoals bij het sms-kanaal).
+- [TandoorRecipes/recipes](https://github.com/TandoorRecipes/recipes) — inspiratie voor het idee van maaltijdplanning en boodschappenlijsten; geen onderdelen overgenomen.
+- [piitaya/lovelace-mushroom](https://github.com/piitaya/lovelace-mushroom) en [Clooos/Bubble-Card](https://github.com/Clooos/Bubble-Card) — dashboardkaarten voor Home Assistant, handig zodra je VoorraadThuis via Home Assistant ontsluit (zoals bij het sms-kanaal). Ook hiervan is niets overgenomen.
